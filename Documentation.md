@@ -20,3 +20,15 @@ This should be easy. If it's not please write me an issue here in github! All yo
 * If a document should be dropped, again `doc.setStatus(Status.DROP)` and return it from `processDocument()`
 * Your processor should either be stateless or immutable if possible. There will be lots of threads out there and it's far easier to be immutable than thread safe.
 * For future compatibility you will be best served by creating a builder pattern similar to the existing DocumentProcessor implementations, StepImpl, PlanImpl etc. In the next release we will be serializing the and deserializing the builder objects.
+
+# Writing Scanners
+
+A scanner is more complicated. It generally needs to actively poll a system for changes, listen for events, or perhaps both. In the present release we only have one scanner, a SimpleFileWatchScanner that recursively scans a directory and then watches for changes to files in that directory and its descendants. Scanners will be an area of heavy development for the next release so expect to see changes that may require you to adjust your code. That said the following may help future proof your Scanner
+
+* Extend ScannerImpl.java and ScannerImpl.Builder.java (both of which are abstract) 
+* Scanners MUST set an id on the document. 
+* It is a good idea to use an ID that your scanner could parse to locate and re-feed the document. This is expected to be required for fault tolerance features in 0.2
+* Please note the calls to super class in the builder methods such as batchSize() and the use of a getObject getter. You should override this getObject method to ensure that your builder's object is updated.
+* 0.2 release may move some of the infrastructure you see in SimpleFileWatchScanner up to the parent class.
+* Just as with document processors, scanners will be serialized/deserialized based on their builder class in 0.2 so keep the builder methods accepting simple arguments. For example accept a JDBC connection string, not a JDBC Connection object.
+
