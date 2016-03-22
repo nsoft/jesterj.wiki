@@ -14,7 +14,9 @@ You will want to take some care in writing any code that accesses filesystem loc
 
 # Writing Custom Processors
 
-This should be easy. Just implement org.jesterj.ingest.model.DocumentProcessor. That is the only hard requirement but here are some suggestions:
+This should be easy. If it's not please write me an issue here in github! All you need to do is implement org.jesterj.ingest.model.DocumentProcessor and pass an instance of your processor to `StepImpl.Builder.withProcessor()`. That is the only hard requirement right now, but here are some suggestions for smoother operation and adaptability to future releases:
+
+* If a document errors out it should do `doc.setStatus(Status.ERROR)` and return it from the method. Logging the status change and not sending it to the next step is handled by the framework.
+* If a document should be dropped, again `doc.setStatus(Status.DROP)` and return it from `processDocument()`
 * Your processor should either be stateless or immutable if possible. There will be lots of threads out there and it's far easier to be immutable than thread safe.
-* For future compatibility you will be best served by creating a builder pattern similar to the existing processors, StepImpl, PlanImpl etc. In the next release we will be serializing the and deserializing the builder objects.
-* 
+* For future compatibility you will be best served by creating a builder pattern similar to the existing DocumentProcessor implementations, StepImpl, PlanImpl etc. In the next release we will be serializing the and deserializing the builder objects.
