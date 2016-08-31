@@ -1,6 +1,6 @@
 # Getting Started
 
-At this early stage, we don't really have a usable binary yet. If you want to try it out you will have to essentially write a plan in java and then invoke that plan by adding a line calling your code in Main.java. Obviously the first task for the next release is to fix that! But for 0.1 That's where we are. So to index documents with JesterJ here's what you do right now:
+At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. In the presently released 0.1, If you want to try it out you will have to essentially write a plan in java and then invoke that plan by adding a line calling your code in Main.java. This makes the jar file in the release directory useless, as you have to check out and build to do that. However, **there is a better option already implemented for 0.2.(see below)**  But for 0.1 here's what you would do:
 
 1. Clone the source repository
 1. Write any processors or scanners you need that we don't already have
@@ -11,6 +11,14 @@ At this early stage, we don't really have a usable binary yet. If you want to tr
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
 You will want to take some care in writing any code that accesses filesystem locations. As mentioned above these things should and will be configureable but hey, this is 0.1! 
+
+# Externalizing Config
+
+Starting with 0.2 (and currently available on head) you can now externalize your pipeline configuration into a class that implements org.jesterj.ingest.PlanProvider and annotate that class with @JavaPlanConfig. This then allows you to run ingestion like this:
+
+    java -jar -Djj.javaConfig=myJar.jar ingest-node.jar foo bar
+
+The convenient thing about this is you can also include your custom processors or scanners (see below) in the same jar. JesterJ will scan the jar and execute the plan from the first annotated class. This may sound restrictive, but it's worth remembering that plans are Directed Acyclic graphs and need not be fully connected, so any number of pipelines can be included in one plan. 
 
 # Writing Custom Processors
 
