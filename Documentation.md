@@ -1,24 +1,17 @@
 # Getting Started
 
-At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. In the presently released 0.1, If you want to try it out you will have to essentially write a plan in java and then invoke that plan by adding a line calling your code in Main.java. This makes the jar file in the release directory useless, as you have to check out and build to do that. However, **there is a better option already implemented for 0.2.(see below)**  But for 0.1 here's what you would do:
+At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 0.2-SNAPSHOT version from source is presently the way to go.
 
 1. Clone the source repository
-1. Write any processors or scanners you need that we don't already have
-1. Edit `/ingest/src/main/java/org/jesterj/ingest/Main.java` to create the desired flow
+1. in /injest run ./gradlew install to make JesterJ available in your local maven repo.
+1. in your project create a java class that implements PlanProvider and is annotated with @JavaPlanConfig
+1. in your project produce a jar file that contains your implementation of PlanProvider (myPlan.jar)
 1. In /injest run `./gradlew oneJar`
-1. in /injest/build/libs run `java -jar ingest-node.jar NODENAME NODEPASS`
+1. in /injest/build/libs run `java -jar -Djj.javaConfig=myPlan.jar ingest-node.jar NODENAME NODEPASS`
 
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
-You will want to take some care in writing any code that accesses filesystem locations. As mentioned above these things should and will be configureable but hey, this is 0.1! 
-
-# Externalizing Config
-
-Starting with 0.2 (and currently available on head) you can now externalize your pipeline configuration into a class that implements org.jesterj.ingest.PlanProvider and annotate that class with @JavaPlanConfig. This then allows you to run ingestion like this:
-
-    java -jar -Djj.javaConfig=myJar.jar ingest-node.jar foo bar
-
-The convenient thing about this is you can also include your custom processors or scanners (see below) in the same jar. JesterJ will scan the jar and execute the plan from the first annotated class. This may sound restrictive, but it's worth remembering that plans are Directed Acyclic graphs and need not be fully connected, so any number of pipelines can be included in one plan. 
+The convenient thing about this is you can also include your custom processors or scanners (see below) in the myPlan.jar. JesterJ will scan the jar and execute the plan from the first annotated class. This may sound restrictive, but it's worth remembering that plans are Directed Acyclic graphs and need not be fully connected, so any number of pipelines can be included in one plan. Also since it's java you are free to create other cooperating classes that contribute portions of the config if one java class seems to be getting unwieldy.
 
 # Writing Custom Processors
 
