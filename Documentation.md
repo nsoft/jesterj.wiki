@@ -1,5 +1,13 @@
+# Prerequisites
+* Java 8 only
+* Only tested on *nix platforms YMMV elsewhere
+
 # Getting Started
 
+## Directory structure
+The present directory structure in the repository was created long ago, and was very forward looking. Presently the only area of any interest is in /code/injest. **Everything else should be ignored for now.**
+
+## Running
 At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 0.2-SNAPSHOT version from source is presently the way to go.
 
 1. Clone the source repository
@@ -13,7 +21,7 @@ NODENAME and NODEPASS are not actually in use, in the future they will serve as 
 
 The convenient thing about this is you can also include your custom processors or scanners (see below) in the myPlan.jar. JesterJ will scan the jar and execute the plan from the first annotated class. This may sound restrictive, but it's worth remembering that plans are Directed Acyclic graphs and need not be fully connected, so any number of pipelines can be included in one plan. Also since it's java you are free to create other cooperating classes that contribute portions of the config if one java class seems to be getting unwieldy.
 
-# Writing Custom Processors
+## Writing Custom Processors
 
 This should be easy. If it's not please write me an issue here in github! All you need to do is implement org.jesterj.ingest.model.DocumentProcessor and pass an instance of your processor to `StepImpl.Builder.withProcessor()`. That is the only hard requirement right now, but here are some suggestions for smoother operation and adaptability to future releases:
 
@@ -22,7 +30,7 @@ This should be easy. If it's not please write me an issue here in github! All yo
 * Your processor should either be stateless or immutable if possible. There will be lots of threads out there and it's far easier to be immutable than thread safe.
 * For future compatibility you will be best served by creating a builder pattern similar to the existing DocumentProcessor implementations, StepImpl, PlanImpl etc. In the next release we will be serializing the and deserializing the builder objects.
 
-# Writing Scanners
+## Writing Scanners
 
 A scanner is more complicated. It generally needs to actively poll a system for changes, listen for events, or perhaps both. In the present release we only have one scanner, a SimpleFileWatchScanner that recursively scans a directory and then watches for changes to files in that directory and its descendants. Scanners will be an area of heavy development for the next release so expect to see changes that may require you to adjust your code. That said the following may help future proof your Scanner
 
