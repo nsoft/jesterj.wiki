@@ -1,0 +1,33 @@
+# Frequently Asked Questions
+
+## What is JesterJ?
+
+JesterJ is a system for loading data into search engines. It is possible to use it as a general purpose ETL platform, but its primary focus is to make it quick and easy to work with data in a format that is appropriate for search platforms. Specifically this means that the atomic unit of data is a "document" object which maps keys to multiple values (like a MultiMap). This differs from traditional ETL systems that focus on databases and conceptualize the in-flight data as a row, with columns (keys) and only support a single value per row/column. 
+
+## Is it stable? 
+
+Version 0.1 is not really useful. As of April 2017, unreleased 0.2 versions have demonstrated up times approaching  1 month of continuous running in a production capacity. Stability is NOT "four nines" yet, but it is usable for scenarios where an occasional restart can be tolerated.
+
+## How much Data can it handle?
+
+This is not yet know in any concrete fashion. The project is working on functionality and stability for 0.2, but a recent re-index of a data set involving about 350 million calculations, and resulting in over a million documents took about 8 hours on an T2 Large EC2 server (April 2017). The current 0.2 release in progress only scales up with bigger machines that have more processors, the primary goal of 0.3 will be to scale across machines. 
+
+## Aren't there Spark/Hadoop based solutions that scale really well?
+
+Yes. These types of systems have awesome potential, but they tend to require a LOT of setup time... Set up a spark cluster, set up a zookeeper cluster, write custom code to run inside of spark against a spark RDD. Spark systems are quite good once one invests in them, but many companies can't afford to spend tens of thousands of dollars to get the data flowing. Hadoop and Map Reduce systems tend to be very high bandwith, and very high Latency, so they would only be appropriate for a search index that didn't need to show data in a timely fashion. JesterJ is meant to be very very easy to start using, and also scale well into large production usage. Handling very very large data sets, or extreme throughput may still require Hadoop or Spark based solutions, but the other 95% of projects should be able to use JesterJ.
+
+## What about Data Import Handler?
+
+Solr's data import handler is very good if you simply want to reflect exactly what is in the database in your search Engine. However, if you want to combine data from multiple tables, you begin to work with increasingly complex queries and if you do any sort of data-enrichment (such as geo-locating) that then has to be done, and the intermediate result stored back in your database (or a secondary database). Certainly this can be done, and if existing database ETL expertise is available in house it may be a reasonable solution, but such systems often devolve into multiple disconnected steps with temporary tables. With JesterJ your search technologist does not need to be an expert DBA too. They can massage the data in the most common language for search work (Java) and the entire process can be maintained in a single location. As noted above classic ETL systems become inefficient when they need to handle multi-value fields which usually need to be expressed as many rows and aggregated at the last second in custom code. Handling several multi-value fields for the same document can get really complicated.
+
+## Does it work with Apache Solr?
+
+Yes! Solr is the platform that the project maintainer uses most, so this is the most well tested application.
+
+## Does it work with Elastic?
+
+Yes! We also have support for Elastic, though this code path has less real-world usage, if you find issues please let us know!
+
+## Does it do... X ?
+
+Possibly. There are a growing number of standard implementations for things like renaming fields or scanning rows in a database, or sending documents to Solr/Elastic, but of course there's always a task that you need that we haven't added. The other major goal of JesterJ is to hide the complexity of the infrastructure and make writing custom tasks very very simple. Simply write a Java class that implements Processor interface (one method, takes a Document, returns an array of Document) and you're off and running. (More details here: )
