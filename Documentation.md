@@ -5,7 +5,7 @@
 # Getting Started
 
 ## Directory structure
-The present directory structure in the repository was created long ago, and was very forward looking. Presently the only area of any interest is in /code/injest. An example is _under construction_ in /code/examples **Everything else should be ignored for now.**
+The present directory structure in the repository was created long ago, and was very forward looking. Presently the only area of any interest is in /code/injest. An example is available in /code/examples **Everything else should be ignored for now.**
 
 ## Running
 At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 0.2-SNAPSHOT version from source is presently the way to go.
