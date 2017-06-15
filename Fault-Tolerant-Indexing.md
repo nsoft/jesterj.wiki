@@ -16,7 +16,7 @@ In the event of a sudden shutdown, a document from the source flowing through su
 
 
 ## Disconnection
-In a processing system comprised of multiple nodes cooperating to index a multiplicity of documents if one node looses network connection it's processing might be delayed indefinitely, and after some time it may be necessary to assume that the node has failed and shut down. The document must be restarted on separate nodes IF there is a complete path to success remaining in the system. 
+In a processing system comprised of multiple nodes cooperating to index a multiplicity of documents if one node looses network connection, its processing might be delayed indefinitely, and after some time it may be necessary to assume that the node has failed and shut down. The document must be restarted on separate nodes IF there is a complete path to success remaining in the system. 
 
 A system that has lost a node has one of three possible states: 
 1. Incapacitated - the lost node was the only node capable of certain processing feats required for all documents. No documents can be processed. This is a simpler case and can (mostly) be treated as if a full system shut down occurred.
