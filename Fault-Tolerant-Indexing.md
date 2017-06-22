@@ -1,6 +1,6 @@
 # Fault Tolerance
 
-Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful shutdown or disconnection.
+Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful shutdown or disconnection. Additionally we will want to handle cases involving errors during processing.
 
 ## Shutdown
 
@@ -22,3 +22,16 @@ A system that has lost a node has one of three possible states:
 1. Incapacitated - the lost node was the only node capable of certain processing feats required for all documents. No documents can be processed. This is a simpler case and can (mostly) be treated as if a full system shut down occurred.
 1. Disabled - the lost node was the only node capable of certain processing feats required for some documents but not all documents. Some documents may be processed and others need to be delayed until the node returns.
 1. Diminished - the lost node did not contain unique capabilities, and the system may have lost capacity but all documents may still be properly processed. In this case the challenge is to time out the processing of documents that were "in flight" in the lost node and if the lost node re-joins invalidate any processing that has already been restarted.
+
+## Errors
+
+The third type of fault that may be experienced is an error at the document level. This is distinguished by the fact that the problematic condition is not detected until an attempt is made to process a document. Such errors may be "universal" or "document specific" meaning that in the former case the error will occur for a set of documents delimited exclusively by a time period in which processing is attempted, or in the latter case a set of documents defined by some other criteria, such as PDF documents that have been encrypted. Additionally, errors may be considered either transient, or permanent. Thus we can draw a set of quadrants like this:
+
+```
+             | Transient | Permanent |  
+-------------+-----------+-----------+
+Universal    |     A     |    B      |
+-------------+-----------+-----------+
+Doc Specific |     C     |    D      |
+-------------+-----------+-----------+
+``` 
