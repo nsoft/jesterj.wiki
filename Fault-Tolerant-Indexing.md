@@ -35,3 +35,11 @@ Universal    |     A     |    B      |
 Doc Specific |     C     |    D      |
 -------------+-----------+-----------+
 ``` 
+Some examples of each quadrent are:
+
+ - A. Timeouts due to overloaded local processor; Failure to write to the search engine due to network outage; External database down or overloaded
+ - B. Incorrect configuration resulting in Exception or inability to connect.
+ - C. External source for Geo Coding unavailable (if not all documents require geo-coding); 
+ - D. Encrypted PDFs for which text cannot be extracted; Documents missing a required field leading to an Exception; Documents with malfomred data i.e. unclosed tags in XML
+
+Quadrants A and D are most common with C usually being essentially the same as A, but for a service only required by a subset of documents. Quadrant B usually represents a programmer or configuration error. Furthermore if the errors are universal and permanent then all documents fail to leave the initial "NEW" state and all fault tolerance problems become trivial. Thus we can more or less ignore the Universal vs Doc Specific distinction, and henceforth deal only with Transient or Permament errors. 
