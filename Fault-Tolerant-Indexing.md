@@ -76,3 +76,17 @@ This also implies that we can answer the following questions about the steps in 
  - Which side effecting steps are reachable from a particular step.
 
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
+
+## Data to track
+We need the following information about a document
+ - Document identifier
+ - Hash string for the document data
+ - Document processing start 
+ - Document status
+
+We also need to track the following information about the relationship between a document and the side-effecting stages in a plan.
+ - Doc identifier
+ - Hash string for the document data
+ - processing required
+ - processing result
+
