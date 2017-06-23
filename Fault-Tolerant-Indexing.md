@@ -79,14 +79,27 @@ Finally, we need to be able to answer the above questions even if the original d
 
 ## Data to track
 We need the following information about a document
- - Document identifier
- - Hash string for the document data
+ - Document identifier *
+ - Hash string for the document data *
+ - Scanner source *
  - Document processing start 
+ - Last step completed
+ - Last step completion time
  - Document status
+ - Message
+
+### Document Identifier 
+In JesterJ The identifier normally is a url/urn denoting the source document, possibly with a fragment part that relates to the internal system ID in the source system. 
+### Hash String
+This is an existing feature, whereby the source data is automatically hashed if change detection is turned on by building your scanner Impl class with .rememberScannedIds(true).detectChangesViaHashing(true)
+### Scanner 
+This is the name of the scanner that created the document
 
 We also need to track the following information about the relationship between a document and the side-effecting stages in a plan.
- - Doc identifier
- - Hash string for the document data
+ - Doc identifier *
+ - Hash string for the document data *
+ - Scanner source *
+ - Document processing start
  - processing required
  - processing result
 
