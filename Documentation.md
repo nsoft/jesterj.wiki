@@ -11,11 +11,11 @@ The present directory structure in the repository was created long ago, and was 
 At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 0.2-SNAPSHOT version from source is presently the way to go.
 
 1. Clone the source repository
-1. in /injest run ./gradlew install to make JesterJ available in your local maven repo.
+1. in /ingest run ./gradlew install to make JesterJ available in your local maven repo.
 1. in your project create a java class that implements PlanProvider and is annotated with @JavaPlanConfig
 1. in your project produce a jar file that contains your implementation of PlanProvider (myPlan.jar)
-1. In /injest run `./gradlew oneJar`
-1. in /injest/build/libs run `java -jar -Djj.javaConfig=myPlan.jar ingest-node.jar NODENAME NODEPASS`
+1. In /ingest run `./gradlew oneJar`
+1. in /ingest/build/libs run `java -jar -Djj.javaConfig=myPlan.jar ingest-node.jar NODENAME NODEPASS`
 
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
