@@ -57,7 +57,7 @@ In the face of an error that is not specifically anticipated by the programer an
 ### Huristic Detection - Timeout
 If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status is set for the document in order to prevent a race condition between the setting of the status and the document completing just after the timeout period.
 
-## Document Status Tracking
+# Document Status Tracking
 Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error. Generally when a system or transient failure occurs we need to restart processing. Since the only entry point into the system is a Scanner processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
 
 Thus, we need to track enough information to answer these questions:
