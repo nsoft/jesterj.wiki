@@ -56,3 +56,23 @@ In the face of an error that is not specifically anticipated by the programer an
 
 ### Huristic Detection - Timeout
 If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status is set for the document in order to prevent a race condition between the setting of the status and the document completing just after the timeout period.
+
+## Document Status Tracking
+Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error. Generally when a system or transient failure occurs we need to restart processing. Since the only entry point into the system is a Scanner processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
+
+Thus, we need to track enough information to answer these questions:
+ - What steps with external side effects have completed processing for document X
+ - What steps with external side effects were previously bypassed by document X? 
+ - Has document X changed since it was last processed?
+ - Which documents have been started but not completed
+ - Which documents have transient error?
+ - Which documents failed with a fatal error?
+ - How long has it been since the document was processed?
+ - Has the system ever seen document X before.
+
+This also implies that we can answer the following questions about the steps in a plan
+ - Is the step side effecting?
+ - Is the side effect of the step idempotent?
+ - Which side effecting steps are reachable from a particular step.
+
+Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
