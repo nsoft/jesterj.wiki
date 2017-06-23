@@ -47,7 +47,12 @@ Quadrants A and D are most common with C usually being essentially the same as A
 Finally, to bring the discussion full circle, one can think of a document that entered a processing stage and never exited due to a shutdown or disconnection as having experienced a universal, transient error condition. (Quadrant A)
 
 ## Error Detection
+
 ### Programer Detection
 In the simplest cases, the nature of the error is anticipated and diagnosed in code by the author of a particular Document Processor. In this case the programer should be able to effortlessly identify whether or not the error is transient or permanent. By definition a document with a permanent error must never be re-processed unless it has changed in some fashion. The system might detect this change (by a change in the hash code) or an administrator may wish to signal this change directly with a command specifying that the document should be reprocessed.
+
 ### Heuristic Detection - Repetition
-In the face of an error that is not specifically anticipated by the programer and marked as fatal, the error type may be initially assumed 
+In the face of an error that is not specifically anticipated by the programer and marked as fatal, the error type may be initially assumed to be transient and the document automatically resubmitted after a delay. After the same document produces the same error for a certain number of attempts it may be declared to have a fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
+
+### Huristic Detection - Timeout
+If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status is set for the document in order to prevent a race condition between the setting of the status and the document completing just after the timeout period.
