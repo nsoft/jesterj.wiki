@@ -62,17 +62,20 @@ If a document starts processing in a stage, and does not exit the stage in a tim
 # Document Status Tracking
 Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error. Generally when a system or transient failure occurs we need to restart processing. Since the only entry point into the system is a Scanner processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
 
-Thus, we need to track enough information to answer these questions:
+Thus, we need to track enough information to answer these core questions:
+ - Which documents have been started but not completed
+ - Which documents have experienced transient error?
+ - What side-effects have not yet been completed for Document X
+ - Has the system ever seen document X before?
+ - Has document X changed since it was last processed?
+
+Additionally these informational questions might be useful to answer for debugging/troubleshooting
+ - How long has it been since the document was processed?
  - What steps with external side effects have completed processing for document X?
  - What steps with external side effects were previously bypassed by document X? 
- - Has document X changed since it was last processed?
- - Which documents have been started but not completed
- - Which documents have transient error?
  - Which documents failed with a fatal error?
- - How long has it been since the document was processed?
- - Has the system ever seen document X before?
 
-This also implies that we can answer the following questions about the steps in a plan
+This also implies that we can answer the following questions about the steps in a plan. These questions are not answered by a query to persistence, but by introspection of the plan, steps and processors.
  - Is the step side effecting?
  - Is the side effect of the step idempotent?
  - Is the step a terminal step (sets status indexed)
@@ -106,12 +109,6 @@ The field carrying the primary information for this table. Values will be discus
 Some document sources will be able to provide a modification date (http, file system, etc). In these cases an initial check of the mod-date can be much more efficient than calculating a hash on the contents. Since not every source provides this it may be left null when unavailable.
 ### Processing start
 A date field primarily carried along for informational/debugging purposes.
-### Last step completed
-An informational field carried along for informational/debugging purposes
-### Last step completion time
-An informational field carried along for informational debugging purposes
-### Message
-An informational/debugging field into which error messages can be reported.
 
 ## Document Statuses
 We want to track the following status conditions for a document:
@@ -134,6 +131,9 @@ We also need to track the following information about the relationship between a
  - Step Name *
  - Document processing start
  - Document Status
+ - Last precursor step routed
+ - Last Routing Time
+ - Message
 
 The first three are duplicates above and in addition to the step name form the primary key. When a scanner reads in data and creates a document it must create one such relationship for the document and every downstream side effecting step. The relationship is then updated as side effecting steps handle the document or are bypassed (the router for a step sends the document down a path that no longer leads to the side effecting step). 
 
@@ -144,6 +144,17 @@ Carried over from the document for reference/troubleshooting
 ### Processing Required
 This is the work horse of this record. It is a boolean value that is set to true initially and false if the step successfully emitted the document's intended side effect, or if the document passed a point where it no longer can reach the step in this relationship. This flag ultimately controls whether or not a document being reprocessed should be routed down a particular branch of the DAG. 
 ### Document Status
-This contains the same values as the status on the Document record, but must always be >= to the Document Status (in the enumerated progression above). 
+This contains the same values as the status on the Document record, but must always be >= to the Document Status (in the enumerated progression above). All Router implementations should always refuse to pass Documents to steps where the down stream side effecting steps all have a status >= SEARCHABLE.
+##Last Routed Step
+A field containing the name of the step presently processing the document. Note that because Plans can only form a DAG, and routers must never pass the same Document instance to multiple steps, the path of any one document through the system is linear. Splitting and children complicate matters are discussed near the end of this page.
+### Last step completion time
+When the last routing event occured. This is useful for determining timeouts
+### Message
+An informational/debugging field into which error messages can be reported.
 
-All Router implementations should always refuse to pass Documents to steps where the down stream side effecting steps all have a status >= SEARCHABLE.
+# Query and Table Design
+Revisiting the Document questions above, we can now write pseudo code forms of the queries we want to run.
+
+## Which documents have been started but not yet completed?
+This is the core question for recovering from a system shutdown on a node containing a scanner. 
+
