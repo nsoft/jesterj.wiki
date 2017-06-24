@@ -2,6 +2,8 @@
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful shutdown or disconnection. Additionally we will want to handle cases involving errors during processing.
 
+** NOTE: this document is not fully implemented until Issue #84 is resolved **
+
 ## Shutdown
 
 When a document is being processed it is initially read or received from a source. After it is read/received it spends some amount of time progressing through steps that conduct a variety of transformations, and enrichments. At one or more points the document, or information derived from the document is transmitted to one or more external systems. In our case the primary focus is transmission to a search engine, but transmission to multiple search engines, or to secondary systems may also be important. For example a document in a network file share might emit the extracted text from the document to a search engine for indexing, and write the full original document to a filesystem served by an http server as a source for the search results. 
@@ -117,16 +119,31 @@ We want to track the following status conditions for a document:
  - PROCESSING : The document has been introduced to the pipeline not completed all eligible terminal steps 
  - ERROR : The document cannot be processed, but might still be processed. This corresponds to a transient error condition. For permanent errors, where the document needs to be subsequently ignored,  
  - BATCHED : The document processing has been completed at a terminal processor, and the document will be transmitted when enough other documents are available. This is treated similarly to PROCESSING in all respects, but is potentially useful for debugging.
- - INDEXED : The document has been sent to the external system, but visibility of that document is as yet undetermined. In older versions of solr, the document might still be lost if solr crashes before commit. Later versions of solr (5+ I think) have a transaction log and guarantee that delivered data will not be lost. Any destination system providing such a guarantee can skip this status.
- - SEARCHABLE : Users can run searches and find the document. Note that this notion is notwithstanding any security schemes, or ACL controls, and only relates to whether or not a user with 100% full access to all data in the destination can see the document.
- - DROPPED : the document has been intentionally declined for further processing. Scanners may still re-feed the document in the future if the hash changes, but the document will not be passed to subsequent steps, and will not be visible in the search index or any other downstream external outputs. A dropped document may have been emitted by prior side-effecting stages, and such a case is not considered an error. The last step completed should be the step that set the dropped status in this case.
+ - INDEXED : The document has been sent to the all external systems, but the document is not yet visible in all destination systems. All side-effecting steps have completed with INDEXED, SEARCHABLE or UNREACHABLE status. In older versions of solr, the document might still be lost if solr crashes before commit. Later versions of solr (5+ I think) have a transaction log and guarantee that delivered data will not be lost. Any destination system providing such a guarantee can skip this status. Support may be added in the future for a callback mechanism whereby the downstream system is able to notify JesterJ that it has completed the commit.
+ - SEARCHABLE : Users can run searches and find the document, and all side-effecting steps have completed with SEARCHABLE or UNREACHABLE status. Note that this notion is notwithstanding any security schemes, or ACL controls, and only relates to whether or not a user with 100% full access to all data in the destination can see the document. It is important to note that the document may be seen by end users BEFORE this status is set if other processing is slow and other side effects have not yet completed. This presence of this status for the document affirms availability but it's absence does not confirm unavailability in any particular system. This is not meant to provide a distributed transaction. 
+ - DECLINED : the document has been intentionally declined for further processing. Scanners may still re-feed the document in the future if the hash changes, but the document will not be passed to subsequent steps, and will not be visible in the search index or any other downstream external outputs. A dropped document may have been emitted by prior side-effecting stages, and such a case is not considered an error. The last step completed should be the step that set the dropped status in this case.
  - DEAD : The document experienced an error that is deemed to be permanent, and should not be reprocessed unless a change is detected.
 
+These statuses are an ordered progression and should be represented by a series of integers in the persistence layer to facilitate program logic. The status for the document record should always be the minimum of the statuses in the side-effecting end points. Keeping this value in sync with the relationship records is the responsibility of the JesterJ System and never exposed to authors of DocumentProcessor implementations.
+
+# Document Side Effecting Step Relationships
 We also need to track the following information about the relationship between a document and the side-effecting stages in a plan.
  - Doc identifier *
  - Hash string for the document data *
  - Scanner source *
+ - Step Name *
  - Document processing start
- - processing required
- - processing result
+ - Document Status
 
+The first three are duplicates above and in addition to the step name form the primary key. When a scanner reads in data and creates a document it must create one such relationship for the document and every downstream side effecting step. The relationship is then updated as side effecting steps handle the document or are bypassed (the router for a step sends the document down a path that no longer leads to the side effecting step). 
+
+### Step Name
+The name of the step involved in this relationship
+### Document Processing Start
+Carried over from the document for reference/troubleshooting
+### Processing Required
+This is the work horse of this record. It is a boolean value that is set to true initially and false if the step successfully emitted the document's intended side effect, or if the document passed a point where it no longer can reach the step in this relationship. This flag ultimately controls whether or not a document being reprocessed should be routed down a particular branch of the DAG. 
+### Document Status
+This contains the same values as the status on the Document record, but must always be >= to the Document Status (in the enumerated progression above). 
+
+All Router implementations should always refuse to pass Documents to steps where the down stream side effecting steps all have a status >= SEARCHABLE.
