@@ -73,6 +73,7 @@ Thus, we need to track enough information to answer these questions:
 This also implies that we can answer the following questions about the steps in a plan
  - Is the step side effecting?
  - Is the side effect of the step idempotent?
+ - Is the step a terminal step (sets status indexed)
  - Which side effecting steps are reachable from a particular step.
 
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
@@ -82,18 +83,44 @@ We need the following information about a document
  - Document identifier *
  - Hash string for the document data *
  - Scanner source *
+ - Document status
+ - Source modification date
  - Document processing start 
  - Last step completed
  - Last step completion time
- - Document status
  - Message
+
+* These fields form the primary key for the record
 
 ### Document Identifier 
 In JesterJ The identifier normally is a url/urn denoting the source document, possibly with a fragment part that relates to the internal system ID in the source system. 
 ### Hash String
 This is an existing feature, whereby the source data is automatically hashed if change detection is turned on by building your scanner Impl class with .rememberScannedIds(true).detectChangesViaHashing(true)
 ### Scanner 
-This is the name of the scanner that created the document
+This is the name of the scanner that created the document.
+### Status
+The field carrying the primary information for this table. Values will be discussed below.
+### Source Mod Date
+Some document sources will be able to provide a modification date (http, file system, etc). In these cases an initial check of the mod-date can be much more efficient than calculating a hash on the contents. Since not every source provides this it may be left null when unavailable.
+### Processing start
+A date field primarily carried along for informational/debugging purposes.
+### Last step completed
+An informational field carried along for informational/debugging purposes
+### Last step completion time
+An informational field carried along for informational debugging purposes
+### Message
+An informational/debugging field into which error messages can be reported.
+
+## Document Statuses
+We want to track the following status conditions for a document:
+ - DIRTY : The document has been identified as requiring indexing. This may be a new document never seen before, or a document that has changed, or a document that was started, but not completed. System startup reverts all incompletely processed documents to DIRTY
+ - PROCESSING : The document has been introduced to the pipeline not completed all eligible terminal steps 
+ - ERROR : The document cannot be processed, but might still be processed. This corresponds to a transient error condition. For permanent errors, where the document needs to be subsequently ignored,  
+ - BATCHED : The document processing has been completed at a terminal processor, and the document will be transmitted when enough other documents are available. This is treated similarly to PROCESSING in all respects, but is potentially useful for debugging.
+ - INDEXED : The document has been sent to the external system, but visibility of that document is as yet undetermined. In older versions of solr, the document might still be lost if solr crashes before commit. Later versions of solr (5+ I think) have a transaction log and guarantee that delivered data will not be lost. Any destination system providing such a guarantee can skip this status.
+ - SEARCHABLE : Users can run searches and find the document. Note that this notion is notwithstanding any security schemes, or ACL controls, and only relates to whether or not a user with 100% full access to all data in the destination can see the document.
+ - DROPPED : the document has been intentionally declined for further processing. Scanners may still re-feed the document in the future if the hash changes, but the document will not be passed to subsequent steps, and will not be visible in the search index or any other downstream external outputs. A dropped document may have been emitted by prior side-effecting stages, and such a case is not considered an error. The last step completed should be the step that set the dropped status in this case.
+ - DEAD : The document experienced an error that is deemed to be permanent, and should not be reprocessed unless a change is detected.
 
 We also need to track the following information about the relationship between a document and the side-effecting stages in a plan.
  - Doc identifier *
