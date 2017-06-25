@@ -62,12 +62,11 @@ If a document starts processing in a stage, and does not exit the stage in a tim
 # Document Status Tracking
 Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error. Generally when a system or transient failure occurs we need to restart processing. Since the only entry point into the system is a Scanner processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
 
-Thus, we need to track enough information to answer these core questions:
- - Which documents have been started but not completed
+Thus, we need to track enough information to answer these core questions on a per scanner basis:
+ - Which documents have been started but not completed?
  - Which documents have experienced transient error?
  - What side-effects have not yet been completed for Document X
- - Has the system ever seen document X before?
- - Has document X changed since it was last processed?
+ - Has this scanner ever seen the current version of document X before?
 
 Additionally these informational questions might be useful to answer for debugging/troubleshooting
  - How long has it been since the document was processed?
@@ -155,7 +154,8 @@ An informational/debugging field into which error messages can be reported.
 # Query and Table Design
 Revisiting the Document questions above, we can now write **pseudo code** forms of the queries we want to run.
 
-## Which documents have been started but not yet completed?
+## Queries
+### Which documents have been started but not yet completed?
 This is the core question for recovering from a system shutdown on a node containing a scanner. 
 
 ```
@@ -163,7 +163,7 @@ select from documents where status < indexed and scanner = ?
 ```
 This query will want to filter on scanner and status.
 
-## Which documents have experienced a transient error? 
+### Which documents have experienced a transient error? 
 This question should be asked on a periodic basis by the scanner infrastructure for each scanner, in order to conduct a (configurable) number of retries before declaring the error fatal.
 
 ```
@@ -171,10 +171,22 @@ select from documents where status = error and scanner = ?
 ```
 This query will want to filter on scanner and status.
 
-## What side-effects have not yet been completed for Document X?
+### What side-effects have not yet been completed for Document X?
 This question should be asked when a document is restarted. The answer should be cached in the document and used by routers to ensure side-effects are not repeated.
 
 ```
 select from relationships where status < indexed and doc_id = ? and scanner = ?
 ```
 This query will want to filter on scanner, status and doc_id
+### Has this scanner ever seen the current version of document X before?
+This is a key question for both fault tolerance and incremental indexing. Fault tolerant indexing needs to answer this question when re-feeding a document that was incompletely processed. If the document changed since the last attempt all previous side effect emissions may be invalid. Detecting changes in the hash of document bytes also is used as a default incremental indexing strategy.
+
+```
+select from documents where hash = ? and scanner = ?
+```
+
+This query filters on hash and scanner.
+
+## Tables
+
+
