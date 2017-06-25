@@ -154,7 +154,7 @@ An informational/debugging field into which error messages can be reported.
 # Query and Table Design
 Revisiting the Document questions above, we can now write **pseudo code** forms of the queries we want to run.
 
-## Queries
+## Core Queries
 ### Which documents have been started but not yet completed?
 This is the core question for recovering from a system shutdown on a node containing a scanner. 
 
