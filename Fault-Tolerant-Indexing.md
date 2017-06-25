@@ -170,3 +170,11 @@ This question should be asked on a periodic basis by the scanner infrastructure 
 select from documents where status = error and scanner = ?
 ```
 This query will want to filter on scanner and status.
+
+## What side-effects have not yet been completed for Document X?
+This question should be asked when a document is restarted. The answer should be cached in the document and used by routers to ensure side-effects are not repeated.
+
+```
+select from relationships where status < indexed and doc_id = ? and scanner = ?
+```
+This query will want to filter on scanner, status and doc_id
