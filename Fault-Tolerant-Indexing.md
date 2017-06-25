@@ -153,8 +153,20 @@ When the last routing event occured. This is useful for determining timeouts
 An informational/debugging field into which error messages can be reported.
 
 # Query and Table Design
-Revisiting the Document questions above, we can now write pseudo code forms of the queries we want to run.
+Revisiting the Document questions above, we can now write **pseudo code** forms of the queries we want to run.
 
 ## Which documents have been started but not yet completed?
 This is the core question for recovering from a system shutdown on a node containing a scanner. 
 
+```
+select from documents where status < indexed and scanner = ?
+```
+This query will want to filter on scanner and status.
+
+## Which documents have experienced a transient error? 
+This question should be asked on a periodic basis by the scanner infrastructure for each scanner, in order to conduct a (configurable) number of retries before declaring the error fatal.
+
+```
+select from documents where status = error and scanner = ?
+```
+This query will want to filter on scanner and status.
