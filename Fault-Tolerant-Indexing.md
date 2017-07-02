@@ -182,11 +182,21 @@ This query will want to filter on scanner, status and doc_id
 This is a key question for both fault tolerance and incremental indexing. Fault tolerant indexing needs to answer this question when re-feeding a document that was incompletely processed. If the document changed since the last attempt all previous side effect emissions may be invalid. Detecting changes in the hash of document bytes also is used as a default incremental indexing strategy.
 
 ```
-select from documents where hash = ? and scanner = ?
+select from documents where docid = ? and hash = ? and scanner = ?
 ```
 
-This query filters on hash and scanner.
+This query filters on id, hash and scanner.
 
 ## Tables
 
-
+```
+CREATE TABLE IF NOT EXISTS jj_logging.fault_tolerant(
+          docid     text,
+          logger    text,
+          tstamp    timestamp,
+          scanner   text,
+          status    int,
+          message   text,
+          md5hash   text,
+          PRIMARY   KEY (docid, scanner));
+```
