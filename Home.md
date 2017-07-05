@@ -13,4 +13,4 @@ This software bundles apache Tika, which contains cryptographic software. The co
 
 Details about Apache Tika's software can be found [here](https://tika.apache.org/download.html) 
 
-Additional relevant details about bouncycastle encryption software depended upon by Tika (and therefore also bundled with jesterj can be found [here](http://www.bouncycastle.org/wiki/display/JA1/Frequently+Asked+Questions#FrequentlyAskedQuestions-11.WhatisBouncyCastle'sexportclassificationintheUnitedStatesofAmerica?)
+Additional relevant details about bouncycastle encryption software depended upon by Tika (and therefore also bundled with jesterj) can be found [here](http://www.bouncycastle.org/wiki/display/JA1/Frequently+Asked+Questions#FrequentlyAskedQuestions-11.WhatisBouncyCastle'sexportclassificationintheUnitedStatesofAmerica?)
