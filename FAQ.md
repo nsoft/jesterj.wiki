@@ -31,3 +31,6 @@ Yes! We also have support for Elastic, though this code path has less real-world
 ## Does it do... X ?
 
 Possibly. There are a growing number of standard implementations for things like renaming fields or scanning rows in a database, or sending documents to Solr/Elastic, but of course there's always a task that you need that we haven't added. The other major goal of JesterJ is to hide the complexity of the infrastructure and make writing custom tasks very very simple. Simply write a Java class that implements Processor interface (one method, takes a Document, returns an array of Document) and you're off and running. (More details here: )
+
+## Does it contain cryptographic software subject to export control
+Yes. No software written for this project falls into that category, but the distributed bundles ending in -node.jar contain all dependencies, including Apache Tika and BouncyCastle.org. Please see the front page (Home) of this wiki for more details an links to information about the bundled software.
