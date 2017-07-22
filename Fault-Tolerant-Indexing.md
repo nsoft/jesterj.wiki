@@ -1,4 +1,4 @@
-# Fault Tolerance
+# Fault Tolerance (WIP)
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful shutdown or disconnection. Additionally we will want to handle cases involving errors during processing.
 
@@ -147,7 +147,7 @@ This contains the same values as the status on the Document record, but must alw
 ##Last Routed Step
 A field containing the name of the step presently processing the document. Note that because Plans can only form a DAG, and routers must never pass the same Document instance to multiple steps, the path of any one document through the system is linear. Splitting and children complicate matters are discussed near the end of this page.
 ### Last step completion time
-When the last routing event occured. This is useful for determining timeouts
+When the last routing event occurred. This is useful for determining timeouts
 ### Message
 An informational/debugging field into which error messages can be reported.
 
@@ -155,7 +155,7 @@ An informational/debugging field into which error messages can be reported.
 Revisiting the Document questions above, we can now write **pseudo code** forms of the queries we want to run.
 
 ## Core Queries
-### Which documents have been started but not yet completed?
+### Which documents found by this scanner have been started but not yet completed?
 This is the core question for recovering from a system shutdown on a node containing a scanner. 
 
 ```
@@ -178,6 +178,7 @@ This question should be asked when a document is restarted. The answer should be
 select from relationships where status < indexed and doc_id = ? and scanner = ?
 ```
 This query will want to filter on scanner, status and doc_id
+
 ### Has this scanner ever seen the current version of document X before?
 This is a key question for both fault tolerance and incremental indexing. Fault tolerant indexing needs to answer this question when re-feeding a document that was incompletely processed. If the document changed since the last attempt all previous side effect emissions may be invalid. Detecting changes in the hash of document bytes also is used as a default incremental indexing strategy.
 
@@ -199,4 +200,5 @@ CREATE TABLE IF NOT EXISTS jj_logging.fault_tolerant(
           message   text,
           md5hash   text,
           PRIMARY   KEY (docid, scanner));
+CREATE INDEX 
 ```
