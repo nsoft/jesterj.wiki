@@ -155,7 +155,7 @@ An informational/debugging field into which error messages can be reported.
 Revisiting the Document questions above, we can now write **pseudo code** forms of the queries we want to run.
 
 ## Core Queries
-### Which documents found by this scanner have been started but not yet completed?
+### 1 - Which documents found by this scanner have been started but not yet completed?
 This is the core question for recovering from a system shutdown on a node containing a scanner. 
 
 ```
@@ -163,7 +163,7 @@ select from documents where status < indexed and scanner = ?
 ```
 This query will want to filter on scanner and status.
 
-### Which documents have experienced a transient error? 
+### 2 - Which documents have experienced a transient error? 
 This question should be asked on a periodic basis by the scanner infrastructure for each scanner, in order to conduct a (configurable) number of retries before declaring the error fatal.
 
 ```
@@ -171,7 +171,7 @@ select from documents where status = error and scanner = ?
 ```
 This query will want to filter on scanner and status.
 
-### What side-effects have not yet been completed for Document X?
+### 3 - What side-effects have not yet been completed for Document X?
 This question should be asked when a document is restarted. The answer should be cached in the document and used by routers to ensure side-effects are not repeated.
 
 ```
@@ -179,7 +179,7 @@ select from relationships where status < indexed and doc_id = ? and scanner = ?
 ```
 This query will want to filter on scanner, status and doc_id
 
-### Has this scanner ever seen the current version of document X before?
+### 4 - Has this scanner ever seen the current version of document X before?
 This is a key question for both fault tolerance and incremental indexing. Fault tolerant indexing needs to answer this question when re-feeding a document that was incompletely processed. If the document changed since the last attempt all previous side effect emissions may be invalid. Detecting changes in the hash of document bytes also is used as a default incremental indexing strategy.
 
 ```
@@ -191,7 +191,7 @@ This query filters on id, hash and scanner.
 ## Tables
 
 ```
-CREATE TABLE IF NOT EXISTS jj_logging.fault_tolerant(
+CREATE TABLE IF NOT EXISTS jesterj.fault_tolerant(
           docid     text,
           logger    text,
           tstamp    timestamp,
@@ -200,5 +200,5 @@ CREATE TABLE IF NOT EXISTS jj_logging.fault_tolerant(
           message   text,
           md5hash   text,
           PRIMARY   KEY (docid, scanner));
-CREATE INDEX 
+CREATE INDEX ft_by_status ON jesterj.fault_tolerant( status ) 
 ```
