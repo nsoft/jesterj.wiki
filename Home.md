@@ -15,5 +15,5 @@ Details about Apache Tika's software can be found [here](https://tika.apache.org
 
 Additional relevant details about bouncycastle encryption software depended upon by Tika (and therefore also bundled with jesterj) can be found [here](http://www.bouncycastle.org/wiki/display/JA1/Frequently+Asked+Questions#FrequentlyAskedQuestions-11.WhatisBouncyCastle'sexportclassificationintheUnitedStatesofAmerica?)
 
-Required Notice:
+# ASL 1.1 section 3 Required Notice:
 This product includes software developed by the Apache Software Foundation (http://www.apache.org/).
