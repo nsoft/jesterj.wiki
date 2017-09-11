@@ -6,15 +6,15 @@ JesterJ is a system for loading data into search engines. It is possible to use 
 
 ## Is it stable? 
 
-Version 0.1 is not really useful. As of April 2017, unreleased 0.2 versions have demonstrated up times approaching  1 month of continuous running in a production capacity. Stability is NOT "four nines" yet, but it is usable for scenarios where an occasional restart can be tolerated.
+Version 0.1 is not really useful. As of April 2017, unreleased 1.0 versions have demonstrated up times approaching  1 month of continuous running in a production capacity. Stability is NOT "four nines" yet, but it is usable for scenarios where an occasional restart can be tolerated.
 
 ## How much Data can it handle?
 
-This is not yet know in any concrete fashion. The project is working on functionality and stability for 0.2, but a recent re-index of a data set involving about 350 million calculations, and resulting in over a million documents took about 8 hours on an T2 Large EC2 server (April 2017). The current 0.2 release in progress only scales up with bigger machines that have more processors, the primary goal of 0.3 will be to scale across machines. 
+This is not yet know in any concrete fashion. The project is working on functionality and stability for 1.0, but a recent re-index of a data set involving about 350 million calculations, and resulting in over a million documents took about 8 hours on an T2 Large EC2 server (April 2017). The current 1.0 release in progress only scales up with bigger machines that have more processors, the primary goal of 2.0 & 3.0 releases will be to scale across machines. 
 
 ## Aren't there Spark/Hadoop based solutions that scale really well?
 
-Yes. These types of systems have awesome potential, but they tend to require a LOT of setup time... Set up a spark cluster, set up a zookeeper cluster, write custom code to run inside of spark against a spark RDD. Spark systems are quite good once one invests in them, but many companies can't afford to spend tens of thousands of dollars to get the data flowing. Hadoop and Map Reduce systems tend to be very high bandwith, and very high Latency, so they would only be appropriate for a search index that didn't need to show data in a timely fashion. JesterJ is meant to be very very easy to start using, and also scale well into large production usage. Handling very very large data sets, or extreme throughput may still require Hadoop or Spark based solutions, but the other 95% of projects should be able to use JesterJ.
+Yes. These types of systems have awesome potential, but they tend to require a LOT of setup time... Set up a spark cluster, set up a zookeeper cluster, write custom code to run inside of spark against a spark RDD. Spark systems are quite good once one invests in them, but many companies can't afford to spend tens of thousands of dollars to get the data flowing. Hadoop and Map Reduce systems tend to be very high bandwidth, and very high Latency, so they would only be appropriate for a search index that didn't need to show data in a timely fashion. JesterJ is meant to be very very easy to start using, and also scale well into large production usage. Handling very very large data sets, or extreme throughput may still require Hadoop or Spark based solutions, but the other 95% of projects should be able to use JesterJ.
 
 ## What about Data Import Handler?
 
