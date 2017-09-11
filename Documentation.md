@@ -8,7 +8,7 @@
 The present directory structure in the repository was created long ago, and was very forward looking. Presently the only area of any interest is in /code/ingest. An example is available in /code/examples **Everything else should be ignored for now.**
 
 ## Running
-At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 0.2-SNAPSHOT version from source is presently the way to go.
+At this early stage, things are still a bit rough. If you see something that isn't the greatest, certainly tell us about it in an issue here on github. Although the current release is 0.1, this is no longer recommended. Many issues have been fixed and building a 1.0-SNAPSHOT version from source is presently the way to go.
 
 1. Clone the source repository
 1. in /ingest run ./gradlew install to make JesterJ available in your local maven repo.
@@ -36,8 +36,8 @@ A scanner is more complicated. It generally needs to actively poll a system for 
 
 * Extend ScannerImpl.java and ScannerImpl.Builder.java (both of which are abstract) 
 * Scanners MUST set an id on the document. 
-* It is a good idea to use an ID that your scanner could parse to locate and re-feed the document. This is expected to be required for fault tolerance features in 0.2
+* It is a good idea to use an ID that your scanner could parse to locate and re-feed the document. This is expected to be required for fault tolerance features in 1.0
 * Please note the calls to super class in the builder methods such as batchSize() and the use of a getObject getter. You should override this getObject method to ensure that your builder's object is updated.
-* 0.2 release may move some of the infrastructure you see in SimpleFileWatchScanner up to the parent class.
-* Just as with document processors, scanners will be serialized/deserialized based on their builder class in 0.2 so keep the builder methods accepting simple arguments. For example accept a JDBC connection string, not a JDBC Connection object.
+* 1.0 release may move some of the infrastructure you see in SimpleFileWatchScanner up to the parent class.
+* Just as with document processors, scanners will be serialized/deserialized based on their builder class in 1.0 so keep the builder methods accepting simple arguments. For example accept a JDBC connection string, not a JDBC Connection object.
 
