@@ -95,8 +95,8 @@ We need the following information about a document
  - Last step completion time
  - Message
 
-* These fields form the primary key for the record
-+ These fields will need an index perhaps
+    * These fields form the primary key for the record
+    + These fields will need an index perhaps
 
 ### Document Identifier 
 In JesterJ The identifier normally is a url/urn denoting the source document, possibly with a fragment part that relates to the internal system ID in the source system. 
