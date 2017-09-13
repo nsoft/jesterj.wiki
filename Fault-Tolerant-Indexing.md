@@ -85,9 +85,10 @@ Finally, we need to be able to answer the above questions even if the original d
 ## Data to track
 We need the following information about a document
  - Document identifier *
- - Hash string for the document data *
  - Scanner source *
- - Document status
+ - is it Synthetic (created by a step not a scanner)+
+ - Document status+
+ - Hash string for the document data 
  - Source modification date
  - Document processing start 
  - Last step completed
@@ -95,6 +96,7 @@ We need the following information about a document
  - Message
 
 * These fields form the primary key for the record
++ These fields will need an index perhaps
 
 ### Document Identifier 
 In JesterJ The identifier normally is a url/urn denoting the source document, possibly with a fragment part that relates to the internal system ID in the source system. 
