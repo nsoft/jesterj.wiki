@@ -18,6 +18,16 @@ NODENAME and NODEPASS are not actually in use, in the future they will serve as 
 
 The convenient thing about this is you can also include your custom processors or scanners (see below) in the myPlan.jar. JesterJ will scan the jar and execute the plan from the first annotated class. This may sound restrictive, but it's worth remembering that plans are Directed Acyclic graphs and need not be fully connected, so any number of pipelines can be included in one plan. Also since it's java you are free to create other cooperating classes that contribute portions of the config if one java class seems to be getting unwieldy.
 
+## Writing a Plan Provider
+There are 3 basic things to do in a plan provider. 
+1. Configure the steps you will need using fluent/builder apis
+2. String your steps together by defining the predecessor(s) of each step using planBuilder.addStep()
+3. Call planBuilder.build() and return the result
+
+You can see an example of this here:
+
+[ShakespeareConfig.java](https://github.com/nsoft/jesterj/blob/master/code/examples/shakespeare/src/main/java/org/jesterj/example/shakespeare/ShakespeareConfig.java)
+ 
 ## Writing Custom Processors
 
 This should be easy. If it's not please write me an issue here in github! All you need to do is implement org.jesterj.ingest.model.DocumentProcessor and pass an instance of your processor to `StepImpl.Builder.withProcessor()`. That is the only hard requirement right now, but here are some suggestions for smoother operation and adaptability to future releases:
