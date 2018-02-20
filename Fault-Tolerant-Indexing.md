@@ -14,7 +14,7 @@ In the event of a sudden shutdown, a document from the source flowing through su
 1. Discovered and read, but not emitted to either the search engine or the http server
 1. Indexed but not written to the http server
 1. Written to the http server but not indexed
-1. Fully processed and written to both the http server
+1. Fully processed and written to both the http server and the search engine
 
 
 ## Disconnection
