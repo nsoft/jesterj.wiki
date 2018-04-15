@@ -62,12 +62,42 @@ In the face of an error that is not specifically anticipated by the programer an
 If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status is set for the document in order to prevent a race condition between the setting of the status and the document completing just after the timeout period.
 
 # Document Status Tracking
-Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error. Generally when a system or transient failure occurs we need to restart processing. Since the only entry point into the system is a Scanner processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
+
+The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline. In truth, the document itself is entirely unimportant. What is important is the execution of key steps in a processing plan for a given document. Usually these are steps that have either an external side effect or an internal side effecct.
+
+## External Side Effects
+This is the more common case where the important effect is an output to a system external to the JesterJ system. Common examples would be:
+* Indexing the document into a search engine
+* Placing an event on a queue notifying external listeners of the document's availability
+* Archiving a copy of the original document to a file system or other store.
+* Initiating an incremental update to corpus statistics every Nth document.
+
+## Internal Side Effects
+This is a less common case, but it is also conceivable that one might have steps that perform a decision process that results in certain documents being declared permanently ineligible and ensure that they are not processed again. This document black listing is identical in effect to the handling of a permanent error, in that we don't want to process it again until there has been a substantive change.  
+
+## Types of Side Effecting Steps
+There are 3 possible levels of side effect which we will refer to as SAFE, IDEMPOTENT and POTENT.
+ - SAFE steps are ones that have no side effects. These steps do not need to be tracked for fault tolerance.
+ - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. 
+ - POTENT is a term I am coining to take the place of the long and cumbersome to say "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document. 
+
+It is important to note that the handling of POTENT steps is very closely tied to the notion of document identity and the built in data derived hash codes that drive our default fault tolerance indexing implementation will consider versions of a document to be distinct documents (i.e. if you update a word doc with new formatting elements, it would change the hash code and therefore be handled as a novel document.
+
+## Constraints on step ordering
+It is impossible to guarantee proper handling of a document in a fault tolerant manner in any case where a non-safe step follows a POTENT step unless the POTENT step can be skipped. Therefore it is also important to track whether or not the step is
+ - MUTATING - the document is altered and the output of the step differs from the input
+ - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input.
+
+******************* Under revision below this point not yet revised.
+
+## Key questions
+Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error/intention. Generally when a system or transient failure occurs, we need to restart processing. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
 
 Thus, we need to track enough information to answer these core questions on a per scanner basis:
  - Which documents have been started but not completed?
  - Which documents have experienced transient error?
- - What side-effects have not yet been completed for Document X
+ - What non SAFE steps have not yet been completed for Document X?
+ - what POTENT steps have already been completed for Document X
  - Has this scanner ever seen the current version of document X before?
 
 Additionally these informational questions might be useful to answer for debugging/troubleshooting
