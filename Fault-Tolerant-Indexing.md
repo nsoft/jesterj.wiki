@@ -88,17 +88,32 @@ It is impossible to guarantee proper handling of a document in a fault tolerant 
  - MUTATING - the document is altered and the output of the step differs from the input
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input.
 
+Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled.  
+
+## Child Documents
+Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the original document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML or JSON documents need to be represented as a complex set of documents in an index. 
+
+To handle arbitrary layers of children it is necessary to to track:
+ - id  (the current doc)
+ - originalId (the root doc)
+ - parentId (the immediate parent)
+
+The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents.
+
+## Merging and Sorting documents
+We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern and must be handled outside of JesterJ. These operations should be done externally in a DBMS or other system designed to perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing.
+
 ******************* Under revision below this point not yet revised.
 
 ## Key questions
-Whether the fault is node related or document related, the goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or where it was explicitly discarded due to a fault/error/intention. Generally when a system or transient failure occurs, we need to restart processing. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating external side effects that are not idempotent, but only if the document is identical to the previous processing. If it has changed, generally the external side effects should be repeated.
+The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
-Thus, we need to track enough information to answer these core questions on a per scanner basis:
+Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
  - Which documents have been started but not completed?
  - Which documents have experienced transient error?
  - What non SAFE steps have not yet been completed for Document X?
- - what POTENT steps have already been completed for Document X
- - Has this scanner ever seen the current version of document X before?
+ - What POTENT steps have already been completed for Document X
+ - Has this scanner ever Document X before?
 
 Additionally these informational questions might be useful to answer for debugging/troubleshooting
  - How long has it been since the document was processed?
@@ -107,9 +122,8 @@ Additionally these informational questions might be useful to answer for debuggi
  - Which documents failed with a fatal error?
 
 This also implies that we can answer the following questions about the steps in a plan. These questions are not answered by a query to persistence, but by introspection of the plan, steps and processors.
- - Is the step side effecting?
- - Is the side effect of the step idempotent?
- - Is the step a terminal step (sets status indexed)
+ - Is the step non-SAFE (either IDEMPOTENT or POTENT)?
+ - Is the side effect of the step POTENT?
  - Which side effecting steps are reachable from a particular step.
 
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
