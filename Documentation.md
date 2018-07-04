@@ -9,10 +9,11 @@ The present directory structure in the repository was created long ago, and was 
 
 ## Running
 
-1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta1/jesterj-node-1.0-beta1.jar)
+1. import jesterj classes into your java project (i.e. `compile ('org.jesterj:jesterj-ingest:1.0-beta1')` for gradle)
 1. In your project create a java class that implements PlanProvider 
 1. Annotate your PlanProvider class with @JavaPlanConfig
 1. In your project produce a jar file that contains your PlanProvider (myPlan.jar)
+1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta1/jesterj-node-1.0-beta1.jar)
 1. Run:
 
 `    java -jar jesterj-node-1.0-beta1.jar -Djj.javaConfig=myPlan.jar NODENAME NODEPASS`
