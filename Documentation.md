@@ -31,6 +31,10 @@ There are 3 basic things to do in a plan provider.
 You can see an example of this here:
 
 [ShakespeareConfig.java](https://github.com/nsoft/jesterj/blob/master/code/examples/shakespeare/src/main/java/org/jesterj/example/shakespeare/ShakespeareConfig.java)
+
+This produces a plan that looks like this:
+
+![](https://user-images.githubusercontent.com/3340874/41824296-ed4c3eae-77db-11e8-876f-69426007b198.png)
  
 ## Writing Custom Processors
 
