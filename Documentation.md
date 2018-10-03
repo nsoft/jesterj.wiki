@@ -16,7 +16,11 @@ The present directory structure in the repository was created long ago, and was 
 1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta1/jesterj-node-1.0-beta1.jar)
 1. Run:
 
-`    java -jar jesterj-node-1.0-beta1.jar myPlan.jar NODENAME NODEPASS`
+    java -jar jesterj-node-1.0-beta1.jar -Djj.javaConfig=myPlan.jar NODENAME NODEPASS
+
+In the next version (after 1.0-beta1) this will be simplified to:
+
+    java -jar jesterj-node-1.0-beta1.jar myPlan.jar NODENAME NODEPASS
 
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
