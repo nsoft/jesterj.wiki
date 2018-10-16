@@ -14,9 +14,7 @@ The present directory structure in the repository was created long ago, and was 
 1. Annotate your PlanProvider class with @JavaPlanConfig
 1. In your project produce a jar file that contains your PlanProvider (myPlan.jar)
 1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta2/jesterj-node-1.0-beta2.jar)
-1. Run:
-
-    java -jar jesterj-node-1.0-beta2.jar myPlan.jar NODENAME NODEPASS
+1. Run:  `java -jar jesterj-node-1.0-beta2.jar myPlan.jar NODENAME NODEPASS`
 
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
