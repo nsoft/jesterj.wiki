@@ -9,18 +9,14 @@ The present directory structure in the repository was created long ago, and was 
 
 ## Running
 
-1. import jesterj classes into your java project (i.e. `compile ('org.jesterj:jesterj-ingest:1.0-beta1')` for gradle)
+1. import jesterj classes into your java project (i.e. `compile ('org.jesterj:jesterj-ingest:1.0-beta2')` for gradle)
 1. In your project create a java class that implements PlanProvider 
 1. Annotate your PlanProvider class with @JavaPlanConfig
 1. In your project produce a jar file that contains your PlanProvider (myPlan.jar)
-1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta1/jesterj-node-1.0-beta1.jar)
+1. Download the "node" jar [for our latest release](https://github.com/nsoft/jesterj/releases/download/1.0-beta2/jesterj-node-1.0-beta2.jar)
 1. Run:
 
-`    java -jar jesterj-node-1.0-beta1.jar -Djj.javaConfig=myPlan.jar NODENAME NODEPASS`
-
-In the next version (after 1.0-beta1) this will be simplified to:
-
-    java -jar jesterj-node-1.0-beta1.jar myPlan.jar NODENAME NODEPASS
+    java -jar jesterj-node-1.0-beta2.jar myPlan.jar NODENAME NODEPASS
 
 NODENAME and NODEPASS are not actually in use, in the future they will serve as a means for identifying instances (nodes) and controlling access to the cooperating set of nodes. But that's all still in the works. For now I just use "foo" and "bar". 
 
@@ -31,7 +27,7 @@ In the event that you need to add dependencies to support your plan's classes th
 
     $ mkdir lib
     $ cp /Users/gus/.gradle/<blah blah>/postgresql-42.2.5.jar lib
-    $ jar uf jesterj-node-1.0-beta1.jar lib/postgresql-42.2.5.jar 
+    $ jar uf jesterj-node-1.0-beta2.jar lib/postgresql-42.2.5.jar 
 
 
 ## Writing a Plan Provider
