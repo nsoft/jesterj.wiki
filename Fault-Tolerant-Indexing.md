@@ -1,6 +1,6 @@
 # Fault Tolerance (WIP)
 
-Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful shutdown or disconnection. Additionally we will want to handle cases involving errors during processing.
+Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful **shutdown** or **disconnection**. Additionally we will want to handle cases involving **errors** during processing.
 
 ** NOTE: this document is not fully implemented until Issue #84 is resolved **
 
