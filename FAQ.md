@@ -26,7 +26,7 @@ Yes! Solr is the platform that the project maintainer uses most, so this is the 
 
 ## Does it work with Elastic?
 
-Yes! We also have support for Elastic, though this code path has less real-world usage, if you find issues please let us know!
+Unfortunately, not any more :( Support was added initially, but no users are known to be using it and the Elastic dev team has a tendency to break backwards compatibility. It's old notions of allowable Lucene versions were holding back Solr related advancements (for which there were users and paying customers). Upgrade was attempted, but too many incompatibilities with prior API's and new dependency verification code added by the Elastic dev team made the upgrade too difficult. If you're interested in using JesterJ with elastic, we've got a ticket you can work on to get it going again here: https://github.com/nsoft/jesterj/issues/124
 
 ## Does it do... X ?
 
