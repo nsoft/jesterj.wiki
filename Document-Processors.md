@@ -45,12 +45,21 @@ rounded down to the nearest GB boundary. Similarly for the 1 MB and 1 KB boundar
 Takes an input field name and an output field name and parses the input with a date format string (as per Java's DateTimeFormatter class) and then formats the result using an output format (DateTimeFormatter.ISO_INSTANT by default)
 
 ### SplitFieldProcessor
+Converts the current value or values to multiple values by splitting them on a delimiter
+
 ### UrlEncodeFieldProcessor
+Applies URLEncoder.encode(value, enc) to the values of the field and replaces the values with the encoded result. The encoding may be specified when this processor is configured.
+
 ### SetStaticValue
 
 ## Data Enrichment
 These processors acquire additional data to be added to the document.
+
 ### FetchUrl
+Interprets a specified field as a URL and issues a GET request to fetch a document at a particular URL. 
+The result is set as a string value in a field in the document. Can be configured to throttle outgoing requests
+to avoid causing denial of service on the destination site. Uses a simple URL connection and has no facility
+for adding Headers etc. For more complicated scenarios such as authentication, a custom processor implemented with Apache HTTP Client is reccomended.
 
 ## Data Extraction 
 These processors analyze the raw data read by a scanner and use it to populate many document fields. They also may manipulate the cached copy of the data originally read by the processor.
