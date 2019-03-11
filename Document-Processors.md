@@ -30,8 +30,20 @@ data is not added to the template and then subsequently interpreted. With great 
 responsibility. Don't run with scissors... you have been warned!
 
 ### RegexValueReplace
+Reads a field value, and replaces all matches of the supplied regular expression
+
 ### SetReadableFileSize
+Sets readable file size field values, as follows:
+* Reads the value of the specified input field, interprets it as a number, determines its
+ magnitude and expresses it as bytes, KB, MB, GB or TB;
+* Provides options to write a combined field ("200 KB"), a units field ("KB"), and/or a numeric
+ field ("200").
+If the size is over 1 GB, the size is returned as the number of whole GB, i.e. the size is
+rounded down to the nearest GB boundary. Similarly for the 1 MB and 1 KB boundaries.
+
 ### SimpleDateTimeReformatter
+
+
 ### SplitFieldProcessor
 ### UrlEncodeFieldProcessor
 ### SetStaticValue
