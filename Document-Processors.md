@@ -4,9 +4,31 @@ Document processors are the heart of what JesterJ is about. Everything else in t
 
 ## Field Manuipulations
 These processors massage data within a field, or move data among fields.
+
 ### CopyField
+Copies data from an existing field to a new field creating it if necessary, or adding/overwriting depending on
+configuration.
+ 
 ### DropFieldProcessor
+Remove a field and all it's values from the docucment
+
 ### FieldTemplateProcessor
+Interpret the value of a field as a [Apache Velocity](http://velocity.apache.org/) template using the document as context. If the field has
+multiple values all values will be interpreted and replaced. It's also important to remember that
+the fields being referenced can contain multiple values, so one usually wants to write `$foobar[0]`, not
+`$foobar`. The latter will lead to replacement with the string value of the list containing the values. In 
+other words `[foo]` if only one value or `[foo,bar,baz]` if 3 values are presently held in the field.
+
+WARNING: this uses the velocity templating engine which is a powerful, but potentially dangerous technique!!
+You want to ensure that the template is NOT derived from and does NOT CONTAIN any text that is provided by users
+or other untrustworthy sources before it is interpreted by this processor. If you allow user data to be interpreted
+as a template, you have given the user the ability to run ARBITRARY code on the ingestion infrastructure.
+Recommended usages include specifying the template field as a statically defined field, or drawn from a known
+controlled and curated database containing templates. Users are also strongly cautioned against chaining
+multiple instances of this step, since it becomes exponentially more difficult to ensure user controlled
+data is not added to the template and then subsequently interpreted. With great power comes great
+responsibility. Don't run with scissors... you have been warned!
+
 ### RegexValueReplace
 ### SetReadableFileSize
 ### SimpleDateTimeReformatter
