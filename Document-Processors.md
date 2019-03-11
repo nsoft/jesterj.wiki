@@ -42,7 +42,7 @@ If the size is over 1 GB, the size is returned as the number of whole GB, i.e. t
 rounded down to the nearest GB boundary. Similarly for the 1 MB and 1 KB boundaries.
 
 ### SimpleDateTimeReformatter
-
+Takes an input field name and an output field name and parses the input with a date format string (as per Java's DateTimeFormatter class) and then formats the result using an output format (DateTimeFormatter.ISO_INSTANT by default)
 
 ### SplitFieldProcessor
 ### UrlEncodeFieldProcessor
