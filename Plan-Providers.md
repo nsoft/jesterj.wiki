@@ -1,0 +1,26 @@
+The primary means of configuring JesterJ is by building up a document processing plan. This plan is represented as a 
+very simple Java class, designed to have one method and this method is normally organized into 4 parts
+
+# Writing a Plan Provider
+There are 3 basic things to do in a plan provider. 
+1. Configure the steps you will need using fluent/builder apis
+2. String your steps together by defining the predecessor(s) of each step using planBuilder.addStep()
+3. Call planBuilder.build() and return the result
+
+You can see an example of this here:
+
+[ShakespeareConfig.java](https://github.com/nsoft/jesterj/blob/master/code/examples/shakespeare/src/main/java/org/jesterj/example/shakespeare/ShakespeareConfig.java)
+
+Notice that the key method is organized as follows:
+
+1. Step builder instantiations
+1. Step builder configuration
+1. Addition of steps to the plan with specification of predecessor steps
+
+This organization is recommended, but not required. The organization of this method may be varied in any fashion that is valid java syntax.
+
+# Visualization 
+If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-1.0-beta2.jar NODENAME NODEPASS` This produces a png visualization of the plan that looks like this:
+
+![](https://user-images.githubusercontent.com/3340874/41824296-ed4c3eae-77db-11e8-876f-69426007b198.png)
+ 
