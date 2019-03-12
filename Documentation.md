@@ -59,7 +59,7 @@ https://github.com/nsoft/jesterj/tree/master/code/ingest/ide-helpers/intellij/cr
 
 ## Writing Scanners
 
-A scanner is more complicated. It generally needs to actively poll a system for changes, listen for events, or perhaps both. In the present release we only have one scanner, a SimpleFileWatchScanner that recursively scans a directory and then watches for changes to files in that directory and its descendants. Scanners will be an area of heavy development for the next release so expect to see changes that may require you to adjust your code. That said the following may help future proof your Scanner
+A scanner is more complicated. It generally needs to actively poll a system for changes, listen for events, or perhaps both. Scanners will be an area of heavy development for the next release so expect to see changes that may require you to adjust your code. That said the following may help future proof your Scanner
 
 * Extend ScannerImpl.java and ScannerImpl.Builder.java (both of which are abstract) 
 * Scanners MUST set an id on the document. 
