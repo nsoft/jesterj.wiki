@@ -68,6 +68,7 @@ These processors analyze the raw data read by a scanner and use it to populate m
 A memory efficient processor for extracting information from XML documents. The raw data for the document is parsed with a StaxProcessor. Data is extracted from the xml and mapped to fields in the document. Simple cases can be specified in a fashion similar to XPath but with much less complicated syntax. More complicated cases involving attributes can be achieved with an ElementSpec instance and full control below the match point can be exercised by supplying a custom StaxExtractinProcessor.LimitedStaxHandlerFactory() implementation to the ElementSpec. See the [unit test for examples](https://github.com/nsoft/jesterj/blob/master/code/ingest/src/test/java/org/jesterj/ingest/processors/StaxExtractingProcessorTest.java): 
 
 ### TikaProcessor
+Extracts text and metadata from the document's data via Apache Tika. Can be provided with full Tika configuration using tika's XML configuration format. Extracted metadata are added to the document as fields with a configurable suffix and the extracted text replaces the raw data in the Document object.
 
 ## Data Flow
 These processors relate to the flow of data through the ingestion DAG.
