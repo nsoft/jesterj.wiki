@@ -2,12 +2,6 @@
 
 Here we hope to provide some documentation and information about JesterJ, an easy to use system for ingesting documents into search indexes. To some extent it may serve as a general ETL tool as well, but the primary target will always be text based search engines.
 
-[Documentation](https://github.com/nsoft/jesterj/wiki/Documentation)
-
-[FAQ](https://github.com/nsoft/jesterj/wiki/FAQ)
-
-[Fault Tolerance](https://github.com/nsoft/jesterj/wiki/Fault-Tolerant-Indexing)
-
 # Note on bundled Cryptographic software
 This software bundles apache Tika, which contains cryptographic software. The country in which you currently reside may have restrictions on the import, possession, use, and/or re-export to another country, of encryption software. BEFORE using any encryption software, please check your country's laws, regulations and policies concerning the import, possession, or use, and re-export of encryption software, to see if this is permitted. See <http://www.wassenaar.org/> for more information.
 
