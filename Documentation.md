@@ -27,18 +27,3 @@ In the event that you need to add dependencies to support your plan's classes th
     $ cp /Users/gus/.gradle/<blah blah>/postgresql-42.2.5.jar lib
     $ jar uf jesterj-node-1.0-beta2.jar lib/postgresql-42.2.5.jar 
 
-
-
-
-
-## Writing Scanners
-
-A scanner is more complicated. It generally needs to actively poll a system for changes, listen for events, or perhaps both. Scanners will be an area of heavy development for the next release so expect to see changes that may require you to adjust your code. That said the following may help future proof your Scanner
-
-* Extend ScannerImpl.java and ScannerImpl.Builder.java (both of which are abstract) 
-* Scanners MUST set an id on the document. 
-* It is a good idea to use an ID that your scanner could parse to locate and re-feed the document. This is expected to be required for fault tolerance features in 1.0
-* Please note the calls to super class in the builder methods such as batchSize() and the use of a getObject getter. You should override this getObject method to ensure that your builder's object is updated.
-* 1.0 release may move some of the infrastructure you see in SimpleFileWatchScanner up to the parent class.
-* Just as with document processors, scanners will be serialized/deserialized based on their builder class in 1.0 so keep the builder methods accepting simple arguments. For example accept a JDBC connection string, not a JDBC Connection object.
-
