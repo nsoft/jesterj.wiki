@@ -4,6 +4,21 @@
 
 # Getting Started
 
+## 10,000 foot overview
+To process data and turn it into documents in a search index with JesterJ the following general process is intended for basic usage:
+
+1. Identify your data source(s) (Filesystem, Database, etc)
+1. Identify your output targets (Search index/collections you wish to populate)
+1. Write a very simmple Java class that implements PlanProvider and
+   1. Configures a Scanner to read from your source(s)
+   1. Configures some DocumentProcessors to parse/manipulate/enrich the data on it's way to the search index
+   1. Configures a processor that writes to a search engine
+1. Make a Jar containing this single java class 
+1. Pass the location of that jar file to jesterj on startup
+1. Begin searching your data.
+
+As your transformations get more interesting and perhaps require custom code, that code is meant to be plugged in by simply implementing DocumentProcessor interface, configuring your custom class in the PlanProvider implementation like any of the standard processors, and then including your custom class in the same jar file as the plan. The intention is that no special configuration or changes other than actually writing your code are required.
+
 ## Directory structure
 The present directory structure in the repository was created long ago, and was very forward looking. Presently the only area of any interest is in /code/ingest. An example is available in /code/examples/shakespeare **Everything else should be ignored for now.**
 
