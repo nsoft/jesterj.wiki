@@ -1,5 +1,5 @@
 1. [General Documentation](https://github.com/nsoft/jesterj/wiki/Documentation)
-   1. [Plan Providers](https://github.com/nsoft/jesterj/wiki/Plan-Providers)
+   1. [Processing Plans](https://github.com/nsoft/jesterj/wiki/Plan-Providers)
    1. [Document Processors](https://github.com/nsoft/jesterj/wiki/Document-Processors)
    1. [Document Scanners](https://github.com/nsoft/jesterj/wiki/Scanners)
    2. [Fault Tolerance](https://github.com/nsoft/jesterj/wiki/Fault-Tolerant-Indexing)
