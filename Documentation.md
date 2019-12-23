@@ -9,7 +9,7 @@ To process data and turn it into documents in a search index with JesterJ the fo
 
 1. Identify your data source(s) (Filesystem, Database, etc)
 1. Identify your output targets (Search index/collections you wish to populate)
-1. Write a very simmple Java class that implements PlanProvider and
+1. Write a very simple Java class that implements PlanProvider and
    1. Configures a Scanner to read from your source(s)
    1. Configures some DocumentProcessors to parse/manipulate/enrich the data on it's way to the search index
    1. Configures a processor that writes to a search engine
