@@ -42,3 +42,5 @@ In the event that you need to add dependencies to support your plan's classes th
     $ cp /Users/gus/.gradle/<blah blah>/postgresql-42.2.5.jar lib
     $ jar uf jesterj-node-1.0-beta2.jar lib/postgresql-42.2.5.jar 
 
+Comming soon (alongside JDK11 support) you will be able to package your code and it's dependencies using [uno-jar](https://github.com/nsoft/uno-jar), eliminating the need to customize our node jar entirely.
+
