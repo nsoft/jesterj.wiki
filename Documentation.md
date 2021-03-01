@@ -1,5 +1,5 @@
 # Prerequisites
-* Java 8 only (JDK 11 is next version that will be supported)
+* Java 8 only (JDK 11 now for head revision)
 * Only tested on *nix platforms YMMV elsewhere
 
 # Getting Started
