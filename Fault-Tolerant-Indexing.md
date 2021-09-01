@@ -160,6 +160,8 @@ CREATE TABLE IF NOT EXISTS jesterj.doc_version_status(
 ```
 This table will be queried by the primary key and the scanner and the md5 hash of the document which will be set to "0" if the scanner is not configured for hashing (recognizing version changes automatically is not desired).  
 
+# IGNORE BELOW THIS POINT
+
 ******************* Under revision below this point not yet revised.
 
 We need the following information about a document
