@@ -93,23 +93,24 @@ It is important to note that the handling of POTENT steps is very closely tied t
 
 ## Constraints on step ordering
 It is impossible to guarantee proper handling of a document in a fault tolerant manner in any case where a non-safe step follows a POTENT step unless the POTENT step can be skipped. Therefore it is also important to track whether or not the step is
- - TERMINAL - Documents read into the step will not be emitted to further steps. 
- - MUTATING - the document is altered and the output of the step differs from the input
- - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input.
-
-NOTE: that any 3 of these types may also emit child documents derived from the original document
+ - MUTATING - the document is altered and the output of the step differs from the input, including steps that produce children
+ - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input, drop or otherwise  ignore the document.
 
 Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
 ## Child Documents
 Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the child document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML, CSV or JSON documents need to be represented as a complex set of documents in an index. 
 
+### Identifying children uniquely
 To handle arbitrary layers of children it is necessary to to track:
  - id  (the current doc)
  - originalId (the root doc)
  - parentIdHash (the deterministic hash of all ids from earlier generations)
 
 The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents. The hash of parents should be sufficiently complex as to make collisions acceptably unlikely and ensures that so long as no siblings share the same id all resulting sub-documents can be distinguished.
+
+### Completing the parent document.
+This is a really thorny problem involving collecting the statuses across many children (possibly across multiple generations of document splitting, though deeply split documents are likely to be rare). Because there is an arbitrary potential depth here, this problem probably requires a graph query type of operation. The solution to this is not yet decided, but I have noted that JanusGraph can use Cassandra as a backing store, so this may be a posibility (though yet another dependency is also worriesome).
 
 ## Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
