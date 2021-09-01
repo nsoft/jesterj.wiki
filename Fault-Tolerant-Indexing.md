@@ -153,12 +153,20 @@ This question only concerns source level parent documents and thus the table can
 CREATE TABLE IF NOT EXISTS jesterj.doc_version_status(
           docid     text,
           scanner   text,
-          md5hash   text,
+          hash      text,
           status    int,
           message   text,
-          PRIMARY   KEY (docid, scanner, md5hash));
+          at        timestamp,
+          PRIMARY   KEY (hash, docid, scanner));
+CREATE INDEX ft_by_status ON jesterj.doc_version_status( status ) 
+
 ```
-This table will be queried by the primary key and the scanner and the md5 hash of the document which will be set to "0" if the scanner is not configured for hashing (recognizing version changes automatically is not desired).  
+This table will be queried by the primary key, the scanner and the hash of the document data which will be set to "0" if the scanner is not configured for recognizing version changes automatically.  The goal of the message column is to record any error message or if successful the name of the last successful step for informational purposes. The timestamp is only for long term cleanup purposes. Systems running continuously in non-batch situations may wish to schedule removal of old records if there is a point after which documents will no longer be fed, or a re-feed of documents older than a given date is desired. It is mostly expected to be used to delete records from Cassandra infrequently.
+
+### Question 2: Which documents have been started but not completed?
+
+This question is typically asked on system startup to identify documents that were inflight when the system shut down (or crashed).
+
 
 # IGNORE BELOW THIS POINT
 
