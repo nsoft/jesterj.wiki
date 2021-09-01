@@ -99,17 +99,17 @@ It is impossible to guarantee proper handling of a document in a fault tolerant 
 Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
 ## Child Documents
-Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the original document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML or JSON documents need to be represented as a complex set of documents in an index. 
+Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the child document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML, CSV or JSON documents need to be represented as a complex set of documents in an index. 
 
 To handle arbitrary layers of children it is necessary to to track:
  - id  (the current doc)
  - originalId (the root doc)
- - parentId (the immediate parent)
+ - parentIdHash (the deterministic hash of all ids from earlier generations)
 
-The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents.
+The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents. The hash of parents should be sufficiently complex as to make collisions acceptably unlikely and ensures that so long as no siblings share the same id all resulting sub-documents can be distinguished.
 
 ## Merging and Sorting documents
-We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern and must be handled outside of JesterJ. These operations should be done externally in a DBMS or other system designed to perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing.
+We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step in the plan.
 
 ******************* Under revision below this point not yet revised.
 
