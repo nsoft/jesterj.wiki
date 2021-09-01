@@ -73,7 +73,7 @@ If a document starts processing in a stage, and does not exit the stage in a tim
 
 # Document Status Tracking
 
-The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline. In truth, the document itself is entirely unimportant. What is important is the execution of steps that have an possible external side effect.
+The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline for a particular document. In truth, the document itself is entirely unimportant. What is important is the execution of steps that have an possible external side effect.
 
 ## External Side Effects
 This is the more common case where the important effect is an output to a system external to the JesterJ system. Common examples would be:
@@ -87,7 +87,7 @@ This is the more common case where the important effect is an output to a system
 There are 3 possible levels of side effect which we will refer to as SAFE, IDEMPOTENT and POTENT.
  - SAFE steps are ones that have no side effects. These steps do not need to be tracked for fault tolerance.
  - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. In JesterJ step order is only guaranteed within a particular path through the plan's DAG, so there's no need to track order of execution for the purposes of fault tolerance. 
- - POTENT is a term I am coining to take the place of the long and cumbersome to say "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that makes a purchase. 
+ - POTENT is a term I am coining to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
 
 It is important to note that the handling of POTENT steps is very closely tied to the notion of document identity and the built in data derived hash codes that drive our default fault tolerance indexing implementation will consider versions of a document to be distinct documents (i.e. if you update a word doc with new formatting elements, it would change the hash code and therefore be handled as a novel document.
 
@@ -96,7 +96,7 @@ It is impossible to guarantee proper handling of a document in a fault tolerant 
  - MUTATING - the document is altered and the output of the step differs from the input
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input.
 
-Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
+Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
 ## Child Documents
 Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the original document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML or JSON documents need to be represented as a complex set of documents in an index. 
