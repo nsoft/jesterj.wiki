@@ -2,7 +2,7 @@
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful **shutdown** or **disconnection**. Additionally we will want to handle cases involving **errors** during processing.
 
-** NOTE: this document is not fully implemented until Issue #84 is resolved **
+** NOTE: this document is not fully implemented until [Issue #84](https://github.com/nsoft/jesterj/issues/84) is resolved **
 
 ## Shutdown
 
@@ -111,7 +111,6 @@ The original ID can be used to fetch all relevant information at indexing time, 
 ## Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
-******************* Under revision below this point not yet revised.
 
 ## Key questions
 The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
@@ -138,6 +137,10 @@ This also implies that we must be able to answer the following questions about t
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
 
 ## Data to track
+With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above.
+
+******************* Under revision below this point not yet revised.
+
 We need the following information about a document
  - Document identifier *
  - Parent Document Identifier*
@@ -187,7 +190,7 @@ We also need to track the following information about the relationship between a
  - Hash string for the document data *
  - Scanner source *
  - Step Name *
- - Document processing start
+ - Document processing start (for 
  - Document Status
  - Last precursor step routed
  - Last Routing Time
