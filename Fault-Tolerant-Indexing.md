@@ -120,6 +120,7 @@ We will not attempt to handle merging and Sorting of documents across the DAG. T
 The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
 Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
+ - Has this version of this document been completely processed.
  - Which documents have been started but not completed?
  - Which documents have experienced transient error?
  - What non SAFE steps have not yet been completed for Document X (things still undone)?
@@ -144,21 +145,20 @@ Finally, we need to be able to answer the above questions even if the original d
 ## Data to track
 With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above.
 
-### Question 1: Which documents have been started but not completed?
+### Question 1: Has this version of this document been completely processed.?
 
-This question only concerns source level parent documents and thus the table can be relatively simple
+This question only concerns source level parent documents and thus the table can be relatively simple. Setting the status for parents based on children is complex task, but one that merely writes into this table. 
 
 ```
-CREATE TABLE IF NOT EXISTS jesterj.fault_tolerant(
+CREATE TABLE IF NOT EXISTS jesterj.doc_version_status(
           docid     text,
-          tstamp    timestamp, 
           scanner   text,
+          md5hash   text,
           status    int,
           message   text,
-          md5hash   text,
-          PRIMARY   KEY (docid, scanner));
-CREATE INDEX ft_by_status ON jesterj.fault_tolerant( status ) 
+          PRIMARY   KEY (docid, scanner, md5hash));
 ```
+This table will be queried by the primary key and the scanner and the md5 hash of the document which will be set to "0" if the scanner is not configured for hashing (recognizing version changes automatically is not desired).  
 
 ******************* Under revision below this point not yet revised.
 
