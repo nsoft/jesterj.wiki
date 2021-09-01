@@ -8,7 +8,7 @@ Fault tolerance is the property of gracefully recovering from a failure. In the 
 
 When a document is being processed it is initially read or received from a source. After it is read/received it spends some amount of time progressing through steps that conduct a variety of transformations, and enrichments. At one or more points the document, or information derived from the document is transmitted to one or more external systems. In our case the primary focus is transmission to a search engine, but transmission to multiple search engines, or to secondary systems may also be important. For example a document in a a back end filesystem or CMS might be read, and processed by JesterJ. The plan with which JesterJ is configured might include a step to emit the extracted text from the document to a search engine for indexing, and another step to ftp the original document to a filesystem served by an http server that will be linked in the search results. 
 
-In the event of a sudden shutdown, a document from the source flowing through such a pipeline might have been 
+A Shutdown is an event in which a node or service/step in the system quits **with notification** of its departure. The node/step shutting down may wait to _drain_ all, some or none of presently queued work. In the event of a shutdown with incomplete draining of processing tasks, a document from the source flowing through such a pipeline might have been: 
 
 1. Undiscovered, and not (yet) processed in any way
 1. Discovered and read, but not emitted to either the search engine or the http server
@@ -16,8 +16,12 @@ In the event of a sudden shutdown, a document from the source flowing through su
 1. Written to the http server but not indexed
 1. Fully processed and written to both the http server and the search engine
 
+The key aspect that distinguishes shutdown however is that we are notified that there is a need to clean-up, and direct work elsewhere. There is potential for a shutdown to be temporary, but except in the case of very short temporary shutdowns, there is no advantage in treating this case specially.
+
 
 ## Disconnection
+Disconnection is similar to shutdown except the system that becomes disconnected has no opportunity to notify any other system of its unavailability. Such a situation may be limited to inability to accept or emit documents, but more frequently the system is entirely disconnected. Since latency is normal and in small quantities does not indicate a disconnection, there needs to be a response latency threshold, which when exceeded generates an event indicating the loss of the node. Once this event is generated the response will be similar to a shutdown with zero drain. 
+
 Imagine a processing system comprised of multiple nodes cooperating to index various documents. If one node looses network connection, its processing might be delayed indefinitely. After some time, it may be necessary to assume that the node has failed and ensure that documents are not sent to it. The document must be restarted on separate nodes IF there is a complete path to success remaining in the system. 
 
 A system that has lost a node has one of three possible states: 
@@ -52,16 +56,20 @@ Permanent errors generally require human interaction for resolution. A well desi
 
 Finally, to bring the discussion full circle, one can think of a document that entered a processing stage and never exited due to a shutdown or disconnection as having experienced a universal, transient error condition. (Quadrant A) Thus our key tasks in fault tolerant indexing are detecting/categorizing errors, marking/tracking documents for retry or preventing hopeless retries, and of course communicating errors to the humans in charge.
 
+The net result of the foregoing is that from the perspective of the document we only need to handle two cases Transient errors (where the document should be processed again at the next available opportunity) and permanent errors where the document must not be processed again (at least not until a new version of it is provided).
+
+From the perspective of the system and routing of documents we will want to (eventually) detect and adapt to shutdowns and unavailability.
+
 ## Error Detection
 
 ### Programer Detection
 In the simplest cases, the nature of the error is anticipated and diagnosed in code by the author of a particular Document Processor. In this case the programer should be able to effortlessly identify whether or not the error is transient or permanent. By definition a document with a permanent error must never be re-processed unless it has changed in some fashion. The system might detect this change (by a change in the hash code) or an administrator may wish to signal this change directly with a command specifying that the document should be reprocessed.
 
 ### Heuristic Detection - Repetition
-In the face of an error that is not specifically anticipated by the programer and marked as fatal, the error type may be initially assumed to be transient and the document automatically resubmitted after a delay. After the same document produces the same error for a certain number of attempts it may be declared to have a fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
+In the face of an error that is not specifically anticipated by the programer and marked as fatal, the error type may be initially assumed to be transient and the document automatically resubmitted, possibly after a delay. After the same document produces the same error for a certain number of attempts it may be declared to have a fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
 
 ### Huristic Detection - Timeout
-If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status is set for the document in order to prevent a race condition between the setting of the status and the document completing just after the timeout period.
+If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status indicating failure is set for the document. Otherwise the document might be omitted just after the status was set creating a duplicate processing of the document.
 
 # Document Status Tracking
 
