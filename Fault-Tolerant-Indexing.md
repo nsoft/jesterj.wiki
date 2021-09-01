@@ -93,8 +93,11 @@ It is important to note that the handling of POTENT steps is very closely tied t
 
 ## Constraints on step ordering
 It is impossible to guarantee proper handling of a document in a fault tolerant manner in any case where a non-safe step follows a POTENT step unless the POTENT step can be skipped. Therefore it is also important to track whether or not the step is
+ - TERMINAL - Documents read into the step will not be emitted to further steps. 
  - MUTATING - the document is altered and the output of the step differs from the input
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input.
+
+NOTE: that any 3 of these types may also emit child documents derived from the original document
 
 Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
@@ -120,6 +123,7 @@ Thus, we need to track enough information to answer these core questions **on a 
  - Which documents have experienced transient error?
  - What non SAFE steps have not yet been completed for Document X (things still undone)?
  - What POTENT steps have already been completed for Document X (things we must not redo)?
+ - Have any of the steps in the plan changed fundamentally (are prior records of processing still valid).
  
 
 Additionally these informational questions might be useful to answer for debugging/troubleshooting
@@ -139,6 +143,22 @@ Finally, we need to be able to answer the above questions even if the original d
 ## Data to track
 With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above.
 
+### Question 1: Which documents have been started but not completed?
+
+This question only concerns source level parent documents and thus the table can be relatively simple
+
+```
+CREATE TABLE IF NOT EXISTS jesterj.fault_tolerant(
+          docid     text,
+          tstamp    timestamp, 
+          scanner   text,
+          status    int,
+          message   text,
+          md5hash   text,
+          PRIMARY   KEY (docid, scanner));
+CREATE INDEX ft_by_status ON jesterj.fault_tolerant( status ) 
+```
+
 ******************* Under revision below this point not yet revised.
 
 We need the following information about a document
@@ -155,8 +175,9 @@ We need the following information about a document
  - Last step completion time
  - Message
 
-    * These fields form the primary key for the record
-    + These fields will need an index perhaps
+    \* These fields form the primary key for the record
+
+    \+ These fields will need an index perhaps
 
 ### Document Identifier 
 In JesterJ The identifier normally is a url/urn denoting the source document, possibly with a fragment part that relates to the internal system ID in the source system. 
