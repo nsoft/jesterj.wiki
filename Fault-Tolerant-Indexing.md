@@ -109,7 +109,7 @@ To handle arbitrary layers of children it is necessary to to track:
 The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents. The hash of parents should be sufficiently complex as to make collisions acceptably unlikely and ensures that so long as no siblings share the same id all resulting sub-documents can be distinguished.
 
 ## Merging and Sorting documents
-We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step in the plan.
+We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
 ******************* Under revision below this point not yet revised.
 
@@ -119,17 +119,18 @@ The goal is to ensure that data is never lost, and that all data entering the sy
 Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
  - Which documents have been started but not completed?
  - Which documents have experienced transient error?
- - What non SAFE steps have not yet been completed for Document X?
- - What POTENT steps have already been completed for Document X
- - Has this scanner ever Document X before?
+ - What non SAFE steps have not yet been completed for Document X (things still undone)?
+ - What POTENT steps have already been completed for Document X (things we must not redo)?
+ 
 
 Additionally these informational questions might be useful to answer for debugging/troubleshooting
+ - Has this scanner ever processed Document X before?
  - How long has it been since the document was processed?
  - What steps with external side effects have completed processing for document X?
  - What steps with external side effects were previously bypassed by document X? 
  - Which documents failed with a fatal error?
 
-This also implies that we can answer the following questions about the steps in a plan. These questions are not answered by a query to persistence, but by introspection of the plan, steps and processors.
+This also implies that we must be able to answer the following questions about the steps in a plan. These questions are not answered by a query to persistence, but by introspection of the plan, steps and processors.
  - Is the step non-SAFE (either IDEMPOTENT or POTENT)?
  - Is the side effect of the step POTENT?
  - Which side effecting steps are reachable from a particular step.
@@ -139,6 +140,8 @@ Finally, we need to be able to answer the above questions even if the original d
 ## Data to track
 We need the following information about a document
  - Document identifier *
+ - Parent Document Identifier*
+ - Ancestor Id Hash *
  - Scanner source *
  - is it Synthetic (created by a step not a scanner)+
  - Document status+
