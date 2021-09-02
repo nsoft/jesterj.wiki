@@ -120,7 +120,7 @@ We will not attempt to handle merging and Sorting of documents across the DAG. T
 The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
 Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
- - Has this version of this document been completely processed.
+ - Does this version of this document need to be processed.
  - Which documents have been started but not completed?
  - Which documents have experienced transient error?
  - What non SAFE steps have not yet been completed for Document X (things still undone)?
@@ -145,21 +145,32 @@ Finally, we need to be able to answer the above questions even if the original d
 ## Data to track
 With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above.
 
-### Question 1: Has this version of this document been completely processed.?
+### Question 1: Does this version of this document need to be processed?
 
-This question only concerns source level parent documents and thus the table can be relatively simple. Setting the status for parents based on children is complex task, but one that merely writes into this table. 
+This question occurs when we need to determine if a document encountered by the scanner already had its current version indexed. This only concerns source level parent documents and thus the table can be relatively simple. Setting the status for parents based on children is complex task, but one that merely writes into this table. 
 
+#### Typical Query: Indexing
+```
+SELECT hash, status from jesterj.doc_version_status WHERE docid='foo' AND scanner='bar' AND hash='deadbeef1234cafebabe'
+```
+
+#### Additional Query: Troubleshooting
+
+````
+SELECT scanTime, status, message from jesterj.doc_version_status WHERE docid='foo' AND scanner='bar' AND hash='deadbeef1234cafebabe'
+````
+
+#### Table supporting above queries
 ```
 CREATE TABLE IF NOT EXISTS jesterj.doc_version_status(
           docid     text,
           scanner   text,
+          plan      text,
           hash      text,
           status    int,
           message   text,
-          at        timestamp,
-          PRIMARY   KEY (hash, docid, scanner));
-CREATE INDEX ft_by_status ON jesterj.doc_version_status( status ) 
-
+          scanTime  timestamp,
+          PRIMARY   KEY (docid, scanner, plan));
 ```
 This table will be queried by the primary key, the scanner and the hash of the document data which will be set to a hash of random bytes if the scanner is not configured for recognizing version changes automatically to ensure good partitioning. The goal of the message column is to record any error message or if successful the name of the last successful step for informational purposes. The timestamp is only for long term cleanup purposes. Systems running continuously in non-batch situations may wish to schedule removal of old records if there is a point after which documents will no longer be fed, or a re-feed of documents older than a given date is desired. It is mostly expected to be used to delete records from Cassandra infrequently.
 
