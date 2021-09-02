@@ -142,7 +142,7 @@ This also implies that we must be able to answer the following questions about t
 
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
 
-## Data to track
+## Queries and Table Design
 With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above. Since eventually JesterJ should be able to run more than one plan at a time, the plan identifier/name must be part of the primary key for every table we track.
 
 ### Question 1: Does this version of this document need to be processed?
@@ -177,7 +177,10 @@ This table will be queried by the primary key, the scanner and the plan. The has
 
 ### Question 2: Which documents have been started but not completed?
 
-This question is typically asked on system startup to identify documents that were inflight when the system shut down (or crashed).
+This question is typically asked on system startup to identify documents that were inflight when the system shut down (or crashed). These documents need to be re-set to a status that will re-feed them. Additionally, there will be a need to skip POTENT steps that have been executed already, but that is dealt with by another question.
+
+```
+```
 
 
 # IGNORE BELOW THIS POINT
