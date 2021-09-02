@@ -143,7 +143,7 @@ This also implies that we must be able to answer the following questions about t
 Finally, we need to be able to answer the above questions even if the original document is split into multiple children documents (i.e. returning more than one document from the DocumentProcessor).
 
 ## Data to track
-With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above.
+With Cassandra as our persistent store we don't want to treat it like an RDBMS where one normalizes data and varies queries to suit the questions. We should design a table to efficiently answer each particular question we want to ask. Thus this section will exposit the appropriate table for each mandatory question above. Since eventually JesterJ should be able to run more than one plan at a time, the plan identifier/name must be part of the primary key for every table we track.
 
 ### Question 1: Does this version of this document need to be processed?
 
@@ -169,10 +169,11 @@ CREATE TABLE IF NOT EXISTS jesterj.doc_version_status(
           hash      text,
           status    int,
           message   text,
+          modTime   timestamp,
           scanTime  timestamp,
           PRIMARY   KEY (docid, scanner, plan));
 ```
-This table will be queried by the primary key, the scanner and the hash of the document data which will be set to a hash of random bytes if the scanner is not configured for recognizing version changes automatically to ensure good partitioning. The goal of the message column is to record any error message or if successful the name of the last successful step for informational purposes. The timestamp is only for long term cleanup purposes. Systems running continuously in non-batch situations may wish to schedule removal of old records if there is a point after which documents will no longer be fed, or a re-feed of documents older than a given date is desired. It is mostly expected to be used to delete records from Cassandra infrequently.
+This table will be queried by the primary key, the scanner and the plan. The hash and the modTime columns are optional and support either mod-time based re-indexing or hash based reindexing. The status indicates the document status (see below). The message column is to record any error message or if successful the name of the last successful step for informational purposes. The scanTime is only for long term cleanup purposes, and for reference during troubleshooting. It should be updated every time a document matching this key is scanned by the scanner named in the key. Systems running continuously in non-batch situations may wish to have scheduled removal of old records if there is a point after which documents will no longer be encountered by the scanner, or a re-feed of documents older than a given date is desired. This table is not designed for such deletes but other tables below will be and have sufficient information to build a key with which to delete fro this table. This is not efficient for deletion but this should also be an infrequent and carefully throttled operation.
 
 ### Question 2: Which documents have been started but not completed?
 
