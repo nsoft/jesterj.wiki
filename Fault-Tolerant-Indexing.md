@@ -124,13 +124,63 @@ So the basic step infrastructure will want to filter previously successful child
 ## Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
+# Pseudo Code
 
+## System Shutdown
+
+There is no special code to run on system shutdown. Since it is not acceptable to loose anything if we experience a loss of power at the physical hardware level, taking any precautions on shutdown can only mask the flaws we want to fix. Every shutdown should be a kill -9.
+
+## System Startup
+
+Based on the foregoing shutdown goals we must not make assumptions regarding the state when we shut down.
+````
+parseArgs()
+if (argsIndicateStartProcessing()) {
+  initializePersistentStore()
+  loadPlan()
+  analyzePlanToFindPotentSteps() // identify outputs
+  analyzePlanToFindScanners()    // identify inputs
+  incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors
+  origDocs<doc,children> = groupByOriginal(incompleteProcessing)
+  origDocs = sortByOrigDocScanTimestampAsc(origDocs)  // process in same order as previously seen.
+  for(origDocs:originalDoc) {
+    scanner = origional.lookupScanner();
+    potentSteps = scanner.ListPotentSteps()
+
+    // all steps skipable for successful children
+    successfulChildren = filterForSuccess(originalDoc.getAllDescendants())
+    for(successfulChildren:child) {
+      for(potentSteps:step) {
+        originalDoc.addSkipablePotentStep(child,step) 
+      }
+    }
+
+    // only some step skipable for partially successful children
+    partialSuccessChildren = filterForPartialSuccess(originalDoc.getAllDescendants());
+    for(successfulChildren:child) {
+      for(potentSteps:step) {
+        if(previouslyCompleted(child,step)) {  
+          originalDoc.addSkipablePotentStep(child,step) 
+        }
+      }
+    }
+
+    // Note, above two loops potentially combined, but shown for clarity
+    
+    markInProgress(original,original.getAllDescendants())
+    original.setSkipableChildren(successfulChildren)
+    original.lookUpScanner().reprocess(original)
+  }
+} else {
+  // do plan visualization, reporting, whatever other operation
+}
+````
 # IGNORE BELOW THIS POINT
 
 ******************* Under revision below this point not yet revised.
 
 ## Key questions
-The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
+The goal is to ensure that data is never lost. By lost, we mean that the disposition is unknown. Dropping data that is fine so long as we can know that this was done, and why. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
 Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
  - Does this version of this document need to be processed.
