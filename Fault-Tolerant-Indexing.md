@@ -137,14 +137,14 @@ Based on the foregoing shutdown goals we must not make assumptions regarding the
 parseArgs()
 if (argsIndicateStartProcessing()) {
   initializePersistentStore()
-  loadPlan()
+  plan = loadPlan()
   analyzePlanToFindPotentSteps() // identify outputs
   analyzePlanToFindScanners()    // identify inputs
   incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors
   origDocs<doc,children> = groupByOriginal(incompleteProcessing)
   origDocs = sortByOrigDocScanTimestampAsc(origDocs)  // process in same order as previously seen.
   for(origDocs:originalDoc) {
-    scanner = origional.lookupScanner();
+    scanner = original.lookupScanner(plan);
     potentSteps = scanner.ListPotentSteps()
 
     // all steps skipable for successful children
