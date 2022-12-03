@@ -60,6 +60,9 @@ The net result of the foregoing is that from the perspective of the document we 
 
 From the perspective of the system and routing of documents we will want to (eventually) detect and adapt to shutdowns and unavailability.
 
+### Fatal vs Nonfatal Errors
+There are perhaps cases where a processing step is unable to complete all it's prospective tasks, but having the document arrive in the index partially processed is better than having the document not be searchable at all. For the purposes of this discussion we only consider fatal errors where processing was halted. A notification and monitoring infrastructure might be contemplated later to facilitate handling of these cases (i.e. queuing the document again). For the near term handling of non-fatal exceptional cases will be handled by the user's custom processors, and not the FTI infrastructure.
+
 ## Error Detection
 
 ### Programer Detection
