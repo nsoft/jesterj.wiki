@@ -125,6 +125,10 @@ So the basic step infrastructure will want to filter previously successful child
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
 
+# IGNORE BELOW THIS POINT
+
+******************* Under revision below this point not yet revised.
+
 ## Key questions
 The goal is to ensure that data is never lost, and that all data entering the system is known to have exited properly, or if not what side effecting steps must still be executed. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
@@ -192,9 +196,6 @@ This question is typically asked on system startup to identify documents that we
 ```
 
 
-# IGNORE BELOW THIS POINT
-
-******************* Under revision below this point not yet revised.
 
 We need the following information about a document
  - Document identifier *
