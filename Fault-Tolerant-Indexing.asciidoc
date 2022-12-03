@@ -1,3 +1,16 @@
+Fault Tolerant Indexing
+=======================
+:toc:
+:toc-placement: preamble
+:toclevels: 2
+
+
+:source-linenums-option:
+
+// Need some preamble to get TOC:
+{empty}
+
+
 # Fault Tolerance (WIP)
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful **shutdown** or **disconnection**. Additionally we will want to handle cases involving **errors** during processing.
@@ -35,14 +48,16 @@ Additionally, any of the above states might be temporary or "permanent" (here pe
 
 The third type of fault that may be experienced is an error at the document level. This is distinguished by the fact that the problematic condition is not detectable until an attempt is made to process a document. Such errors may be "universal" or "document specific" meaning that in the former case the error will occur for a set of documents delimited exclusively by a time period in which processing is attempted, or in the latter case a set of documents defined by some other criteria, such as PDF documents that have been encrypted. Additionally, errors may be considered either transient, or permanent. Thus we can draw a set of quadrants like this:
 
-```
+[sourcelinenums,text,]
+----
              | Transient | Permanent |  
 -------------+-----------+-----------+
 Universal    |     A     |    B      |
 -------------+-----------+-----------+
 Doc Specific |     C     |    D      |
 -------------+-----------+-----------+
-``` 
+----
+
 Some examples of each quadrent are:
 
  - A. Timeouts due to overloaded local processor; Failure to write to the search engine due to network outage; External database down or overloaded;
@@ -61,17 +76,21 @@ The net result of the foregoing is that from the perspective of the document we 
 From the perspective of the system and routing of documents we will want to (eventually) detect and adapt to shutdowns and unavailability.
 
 ### Fatal vs Nonfatal Errors
+
 There are perhaps cases where a processing step is unable to complete all it's prospective tasks, but having the document arrive in the index partially processed is better than having the document not be searchable at all. For the purposes of this discussion we only consider fatal errors where processing was halted. A notification and monitoring infrastructure might be contemplated later to facilitate handling of these cases (i.e. queuing the document again). For the near term handling of non-fatal exceptional cases will be handled by the user's custom processors, and not the FTI infrastructure.
 
 ## Error Detection
 
 ### Programer Detection
+
 In the simplest cases, the nature of the error is anticipated and diagnosed in code by the author of a particular Document Processor. In this case the programer should be able to effortlessly identify whether or not the error is transient or permanent. By definition a document with a permanent error must never be re-processed unless it has changed in some fashion. The system might detect this change (by a change in the hash code) or an administrator may wish to signal this change directly with a command specifying that the document should be reprocessed.
 
 ### Heuristic Detection - Repetition
+
 In the face of an error that is not specifically anticipated by the programer, the error type may be initially assumed to be transient and the document automatically resubmitted, possibly after a delay. After the same document produces the same error for a certain number of attempts exponential back off may be required, but eventually it may be declared to have an unknown fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
 
 ### Huristic Detection - Timeout
+
 If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status indicating failure is set for the document. Otherwise the document might be omitted just after the status was set creating a duplicate processing of the document. 
 
 # Document Status Tracking
@@ -79,7 +98,9 @@ If a document starts processing in a stage, and does not exit the stage in a tim
 The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline for a particular document. In truth, the document itself is entirely unimportant. What is important is the execution of steps that have an possible external side effect.
 
 ## External Side Effects
+
 This is the more common case where the important effect is an output to a system external to the JesterJ system. Common examples would be:
+
 * Indexing the document into a search engine
 * Placing an event on a queue notifying external listeners of the document's availability
 * Archiving a copy of the original document to a file system or other store.
@@ -88,6 +109,7 @@ This is the more common case where the important effect is an output to a system
 
 ## Types of Side Effecting Steps
 There are 3 possible levels of side effect which we will refer to as SAFE, IDEMPOTENT and POTENT.
+
  - SAFE steps are ones that have no side effects. These steps do not need to be tracked for fault tolerance.
  - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. In JesterJ step order is only guaranteed within a particular path through the plan's DAG, so there's no need to track order of execution for the purposes of fault tolerance. Designing a processing plan with execution order dependencies across disparate paths through the DAG is a failed plan design.
  - POTENT is a term I am coining for this discussion to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
@@ -95,17 +117,22 @@ There are 3 possible levels of side effect which we will refer to as SAFE, IDEMP
 It is important to note that the handling of POTENT steps is very closely tied to the notion of document identity and the built in data derived hash codes that drive our default fault tolerance indexing implementation will consider versions of a document to be distinct documents (i.e. if you update a word doc with new formatting elements, it would change the hash code and therefore be handled as a novel document.
 
 ## Constraints on step ordering
+
 It is impossible to guarantee proper handling of a document in a fault tolerant manner in any case where a non-safe step follows a POTENT step unless the POTENT step can be skipped. Therefore it is also important to track whether or not the step is
+
  - MUTATING - the document is altered and the output of the step differs from the input, including steps that produce children
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input, drop or otherwise  ignore the document.
 
 Fault tolerance is not possible if a step that is both POTENT and MUTATING step is further processing. The use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
 ## Child Documents
+
 Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the child document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if single large XML, CSV or JSON documents need to be represented as a complex set of documents in an index. 
 
 ### Identifying children uniquely
+
 To handle arbitrary layers of children it is necessary to to track:
+
  - id  (the current doc)
  - original id (the source document)
  - The hash of the original document to distinguish children generated by other versions of the same original.
@@ -133,7 +160,9 @@ There is no special code to run on system shutdown. Since it is not acceptable t
 ## System Startup
 
 Based on the foregoing shutdown goals we must not make assumptions regarding the state when we shut down.
-````
+
+[source,java,linenums]
+----
 parseArgs()
 if (argsIndicateStartProcessing()) {
   initializePersistentStore()
@@ -173,10 +202,11 @@ if (argsIndicateStartProcessing()) {
 } else {
   // do plan visualization, reporting, whatever other operation
 }
-````
+----
 
 ## Step Processing
-````
+[source,java,linenums]
+----
 doc = queue.takeDoc()
 skipableSteps<child,[step]> = doc.getSkipablePotentSteps()
 skipableStepsThisDoc = skipableSteps.get(doc.getId())
@@ -190,7 +220,21 @@ if (notEmpty(skipableStepsThisDoc) {
     skipAlreadyProcessedDoc(doc) 
   }
 }
-````
+----
+
+## ChildCreation
+The JesterJ system will give authors of Processor implementations the freedom to create arbitrary child documents, but to have those children properly participate in FTI a few steps will be necessary, and a utility method to facilitate these steps should be added.
+
+[source,java,linenums]
+----
+Document createChild(parent) {
+  child = new Document()
+  child.setParentId(parent.getId())
+  child.setParentVersion(parent.getContentHash())
+  return child
+}
+
+----
 
 # IGNORE BELOW THIS POINT
 
