@@ -69,10 +69,10 @@ There are perhaps cases where a processing step is unable to complete all it's p
 In the simplest cases, the nature of the error is anticipated and diagnosed in code by the author of a particular Document Processor. In this case the programer should be able to effortlessly identify whether or not the error is transient or permanent. By definition a document with a permanent error must never be re-processed unless it has changed in some fashion. The system might detect this change (by a change in the hash code) or an administrator may wish to signal this change directly with a command specifying that the document should be reprocessed.
 
 ### Heuristic Detection - Repetition
-In the face of an error that is not specifically anticipated by the programer and marked as fatal, the error type may be initially assumed to be transient and the document automatically resubmitted, possibly after a delay. After the same document produces the same error for a certain number of attempts it may be declared to have a fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
+In the face of an error that is not specifically anticipated by the programer, the error type may be initially assumed to be transient and the document automatically resubmitted, possibly after a delay. After the same document produces the same error for a certain number of attempts exponential back off may be required, but eventually it may be declared to have an unknown fatal flaw and marked as failed. Subsequent ingestion then requires a human to examine and resubmit the document.
 
 ### Huristic Detection - Timeout
-If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status indicating failure is set for the document. Otherwise the document might be omitted just after the status was set creating a duplicate processing of the document.
+If a document starts processing in a stage, and does not exit the stage in a timely manner it may be declared failed. In this case processing must be interrupted before the status indicating failure is set for the document. Otherwise the document might be omitted just after the status was set creating a duplicate processing of the document. 
 
 # Document Status Tracking
 
@@ -89,8 +89,8 @@ This is the more common case where the important effect is an output to a system
 ## Types of Side Effecting Steps
 There are 3 possible levels of side effect which we will refer to as SAFE, IDEMPOTENT and POTENT.
  - SAFE steps are ones that have no side effects. These steps do not need to be tracked for fault tolerance.
- - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. In JesterJ step order is only guaranteed within a particular path through the plan's DAG, so there's no need to track order of execution for the purposes of fault tolerance. 
- - POTENT is a term I am coining to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
+ - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. In JesterJ step order is only guaranteed within a particular path through the plan's DAG, so there's no need to track order of execution for the purposes of fault tolerance. Designing a processing plan with execution order dependencies across disparate paths through the DAG is a failed plan design.
+ - POTENT is a term I am coining for this discussion to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
 
 It is important to note that the handling of POTENT steps is very closely tied to the notion of document identity and the built in data derived hash codes that drive our default fault tolerance indexing implementation will consider versions of a document to be distinct documents (i.e. if you update a word doc with new formatting elements, it would change the hash code and therefore be handled as a novel document.
 
@@ -99,21 +99,27 @@ It is impossible to guarantee proper handling of a document in a fault tolerant 
  - MUTATING - the document is altered and the output of the step differs from the input, including steps that produce children
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input, drop or otherwise  ignore the document.
 
-Fault tolerance is not possible if a POTENT/MUTATING step is followed by any non-SAFE step, and the use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
+Fault tolerance is not possible if a step that is both POTENT and MUTATING step is further processing. The use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
 
 ## Child Documents
-Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the child document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if large XML, CSV or JSON documents need to be represented as a complex set of documents in an index. 
+Another common aspect of document processing is the need to split documents into child documents. A parent document cannot be considered complete unless all children (or children's children) have completed. It is necessary to track both the child document id (to ensure children are not processed twice by POTENT steps) and the parent ID (to ensure that parent documents are re-ingested if some children have not been processed). This becomes even more complex if children can be further split int sub-children. This type of design could easily crop up if single large XML, CSV or JSON documents need to be represented as a complex set of documents in an index. 
 
 ### Identifying children uniquely
 To handle arbitrary layers of children it is necessary to to track:
  - id  (the current doc)
- - originalId (the root doc)
- - parentIdHash (the deterministic hash of all ids from earlier generations)
+ - original id (the source document)
+ - The hash of the original document to distinguish children generated by other versions of the same original.
 
-The original ID can be used to fetch all relevant information at indexing time, and the parentId used to build and analyze the statuses found in the tree of child documents. The hash of parents should be sufficiently complex as to make collisions acceptably unlikely and ensures that so long as no siblings share the same id all resulting sub-documents can be distinguished.
+The original ID can be used to fetch the original source for reprocessing, and coordinate the reprocessing of sibling or otherwise related documents. This coordination is important because if a million line CSV is meant to create a million documents in a search index, and processing fails after only 100k docs are in the index, we want to neither reprocess those 100k nor do we want to trigger a reprocessing of the entire CSV for every inflight document that was dropped (we should only reprocess the CSV once, not hundreds or thousands of times!). To avoid wasted reprocessing, upon detecting a failed child document we will need to gather all records for children of the original and ensure that the re-feed of the original marks all related failures as in progress. 
 
 ### Completing the parent document.
-This is a really thorny problem involving collecting the statuses across many children (possibly across multiple generations of document splitting, though deeply split documents are likely to be rare). Because there is an arbitrary potential depth here, this problem probably requires a graph query type of operation. The solution to this is not yet decided, but I have noted that JanusGraph can use Cassandra as a backing store, so this may be a possibility (though yet another dependency is also worrisome). 
+This is a really thorny problem involving collecting the statuses across many children (possibly across multiple generations of document splitting). To handle our million line CSV hypothetical above, and imagining one column of the CSV contained a JSON structure that implied multiple levels of sub-children we would need to find the set of successful and unsuccessful children, and the parent record. To succeed we need to consider the following:
+ - We must mark all failed children as processing in a single atomic operation.
+ - We need to ensure that children already processed are skipped. 
+ - For correct end results all POTENT steps must identify and exclude previously successful children.
+ - Though not necessary for correctness, to reduce load we also likely want to skip all SAFE and IDEMPOTENT steps for previously successful documents.
+
+So the basic step infrastructure will want to filter previously successful children as soon as they are detected.
 
 ## Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
