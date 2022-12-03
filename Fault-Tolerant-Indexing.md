@@ -160,7 +160,7 @@ if (argsIndicateStartProcessing()) {
     for(successfulChildren:child) {
       for(potentSteps:step) {
         if(previouslyCompleted(child,step)) {  
-          originalDoc.addSkipablePotentStep(child,step) 
+          originalDoc.addSkipablePotentStep(child,step) // map of child -> list<step> on doc
         }
       }
     }
@@ -168,13 +168,30 @@ if (argsIndicateStartProcessing()) {
     // Note, above two loops potentially combined, but shown for clarity
     
     markInProgress(original,original.getAllDescendants())
-    original.setSkipableChildren(successfulChildren)
     original.lookUpScanner().reprocess(original)
   }
 } else {
   // do plan visualization, reporting, whatever other operation
 }
 ````
+
+## Step Processing
+````
+doc = queue.takeDoc()
+skipableSteps<child,[step]> = doc.getSkipablePotentSteps()
+skipableStepsThisDoc = skipableSteps.get(doc.getId())
+
+if (notEmpty(skipableStepsThisDoc) {
+  reachablePotentSteps = thisStep.downStreamPotentStepsAndSelfIfPotent() 
+  downStreamStepsToProcess = reachablePotentSteps.removeAll(skipableStepsThisDoc) 
+  if (notEmpty(downStreamStepsToProcess)) {
+    processDoc(doc)
+  } else {
+    skipAlreadyProcessedDoc(doc) 
+  }
+}
+````
+
 # IGNORE BELOW THIS POINT
 
 ******************* Under revision below this point not yet revised.
