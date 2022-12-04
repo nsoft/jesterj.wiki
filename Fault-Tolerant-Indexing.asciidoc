@@ -246,8 +246,7 @@ The following factors contribute to the identity of a document and make it uniqu
 * The scanner that read the document. Note that it is entirely valid for two scanners to read the same source documents.
 * The plan containing the scanner that read the document so that if a new plan is run, old documents will not interfere.
 * The identity of the original parent document (if child).
-* A childDoc identifier (if child) - by default a monotonically increasing integer in processing order, but also possibly a value from the dat if that value can be assured to be *unique among all siblings*.
-
+* A childDoc identifier (if child) - by default a monotonically increasing integer in processing order, but also possibly a value from the dat if that value can be assured to be *unique among all siblings*. Note UUIDs created in processing steps are discouraged unless previously generated due to their impact on performance due to the use of globally synchronized methods and the potential for entropy exhaustion. 
 
 Finally, it's important to note that the identification of child documents must be strictly deterministic such that we never create a child doc with a different id on a subsequent re-process.
 
