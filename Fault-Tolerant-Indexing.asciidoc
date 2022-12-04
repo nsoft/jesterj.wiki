@@ -242,11 +242,11 @@ Document createChild(parent) {
 
 The following factors contribute to the identity of a document and make it unique.
 
-* The source url - this url must locate the document such that the running instance of JesterJ can use the plan to read it without further configuration.
+* The source URI - this URI must locate the document such that the running instance of JesterJ can use the plan to read it without further configuration. This URI must encode a URL that can be used to retrieve the *original* source document. 
 * The scanner that read the document. Note that it is entirely valid for two scanners to read the same source documents.
 * The plan containing the scanner that read the document so that if a new plan is run, old documents will not interfere.
 * The identity of the original parent document (if child).
-* A childDoc URN (if child)
+* A childDoc identifier (if child) - by default a monotonically increasing integer in processing order, but also possibly a value from the dat if that value can be assured to be *unique among all siblings*.
 
 
 Finally, it's important to note that the identification of child documents must be strictly deterministic such that we never create a child doc with a different id on a subsequent re-process.
