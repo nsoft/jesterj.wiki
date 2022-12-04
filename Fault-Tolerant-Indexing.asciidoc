@@ -168,6 +168,14 @@ parseArgs()
 if (argsIndicateStartProcessing()) {
   initializePersistentStore()
   plan = loadPlanFromUserSuppliedJar()
+  if(newPlanVersion(plan)) {  // based on serialVersionUID of plan
+    recordCriticalPlanAttributes()
+    if(hasPriorVersion(plan) {
+      plan.migration() // step name translations, id rewrites, etc.
+    }
+  } else {
+    verifyCriticalPlanAttributesHaveNotChanged()  // no scanners subtracted, no new downstream potent steps
+  }
   analyzePlanToFindPotentSteps() // identify outputs
   analyzePlanToFindScanners()    // identify inputs
   incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors  [1]
@@ -290,8 +298,45 @@ for(eachDownstreamStep():step) {
 Thus we write a record for the intention to produce an output (from a potent step), and update the result after we have processed that step. Documents to be restarted are the set of distinct parent documents, and steps to be skipped are the records that have not been updated with a terminal status.
 
 ==== Columns
+To satisfy the above operations, we need to store the following:
+[cols="1,1"]
+|===
+| Column |DataType |Description
+
+|docId
+|varchar 
+|URI: for parents a URL, for children a URN encoding the parentURL in the r section
+
+|origParentId
+|vachar
+|URL
+
+|planName
+|varchar 
+|The name of the plan (should not change)
+
+|planVersion
+|int 
+|serial number assigned by JesterJ when serialVersionUID of the plan changes 
+
+|scannerName
+|varchar 
+|The name of the scanner (don't change needlessly!)
+
+|potentStepName
+|varchar 
+|The name of the potent step (don't change needlessly!)
+
+|Status
+|varchar 
+|possible values: PROCESSING,TRANS_ERROR,OBSOLETED,DROPPED,COMPLETE,PERM_ERROR
+|=== 
+==== Keys
+==== Queries
+==== Indexes
 
 
+== Persistence for Plan Migration
 
 == Persistence for Monitoring
 
