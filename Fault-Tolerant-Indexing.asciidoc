@@ -230,10 +230,12 @@ The JesterJ system will give authors of Processor implementations the freedom to
 
 [source,java,linenums]
 ----
-Document createChild(parent) {
+Document createChild(parent,step) {
   child = new Document()
   child.setParentId(parent.getId())
   child.setParentVersion(parent.getContentHash())
+  child.setId(calculateChildId(parent))
+  child.setDownstreamPotentSteps(step.downStreamPotentStepsAndSelfIfPotent())
   return child
 }
 
@@ -251,6 +253,11 @@ The following factors contribute to the identity of a document and make it uniqu
 Finally, it's important to note that the identification of child documents must be strictly deterministic such that we never create a child doc with a different id on a subsequent re-process.
 
 == Persistence for Processing
+
+There are some persistence requirements that are absolutely required for correct processing of data. This section enumerates the bare minimum that can be stored to ensure proper processing.
+
+=== Requirement
+
 The above pseudo-code contains one query (at [1]) and one write (used twice at [2] and [3]). The query needs to pull back data that tells us what documents require reprocessing. The selection criteria in the single node case is fairly simple we want to identify the documents that:
 
 * Relate to this plan, or a prior version of it
@@ -261,6 +268,30 @@ For those documents we need to know:
 * Which POTENT steps have or have not been processed.
 * Which documents are children
 * The top level parent of any child doc
+
+=== Implementation
+
+To minimize the footprint of the required data we can limit the data we record with the following high level pseudo code
+[source,java,linenums]
+----
+doc = scanner.findDocument()
+scanners = plan.getScanners()
+// Note: Avoid potent scanners (anti-pattern)
+potentSteps =  scannerStep.downStreamPotentStepsAndSelfIfPotent() 
+doc.setDownstreamPotentSteps(potentSteps)
+recordPotentStepStatus(potentSteps,PROCESSING)
+scanner.sendToNext(doc)
+for(eachDownstreamStep():step) {
+  status = step.processDoc()
+  if (step.isPotent()) {
+    recordPotentStepStatus(step,status)
+  }
+}
+----
+Thus we write a record for the intention to produce an output (from a potent step), and update the result after we have processed that step. Documents to be restarted are the set of distinct parent documents, and steps to be skipped are the records that have not been updated with a terminal status.
+
+==== Columns
+
 
 
 == Persistence for Monitoring
