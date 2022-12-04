@@ -151,7 +151,8 @@ So the basic step infrastructure will want to filter previously successful child
 ## Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
-== Pseudo Code
+== Pseudo Code 
+The below code is meant to represent what needs to happen for a single node system that does not need to worry about the possibility of other nodes being up. Additional logic will be required when clustering is introduced for 2.0.
 
 === System Shutdown
 
@@ -166,15 +167,16 @@ Based on the foregoing shutdown goals we must not make assumptions regarding the
 parseArgs()
 if (argsIndicateStartProcessing()) {
   initializePersistentStore()
-  plan = loadPlan()
+  plan = loadPlanFromUserSuppliedJar()
   analyzePlanToFindPotentSteps() // identify outputs
   analyzePlanToFindScanners()    // identify inputs
-  incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors
+  incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors  [1]
   origDocs<doc,children> = groupByOriginal(incompleteProcessing)
   origDocs = sortByOrigDocScanTimestampAsc(origDocs)  // process in same order as previously seen.
   for(origDocs:originalDoc) {
+    // NOTE: step/scanner translation logic required in Plan if Plan has changed.
     scanner = original.lookupScanner(plan);
-    potentSteps = scanner.ListPotentSteps()
+    potentSteps = scanner.ListPotentSteps() 
 
     // all steps skipable for successful children
     successfulChildren = filterForSuccess(originalDoc.getAllDescendants())
@@ -196,7 +198,7 @@ if (argsIndicateStartProcessing()) {
 
     // Note, above two loops potentially combined, but shown for clarity
     
-    markInProgress(original,original.getAllDescendants())
+    markInProgress(original,original.getAllDescendants()) // [2]
     original.lookUpScanner().reprocess(original)
   }
 } else {
@@ -219,6 +221,7 @@ if (notEmpty(skipableStepsThisDoc) {
   } else {
     skipAlreadyProcessedDoc(doc) 
   }
+  writeStatus(doc) // [3]
 }
 ----
 
@@ -235,6 +238,22 @@ Document createChild(parent) {
 }
 
 ----
+
+== Persistence for Processing
+The above pseudo-code contains one query (at [1]) and one write (used twice at [2] and [3]). The query needs to pull back data that tells us what documents require reprocessing. The selection criteria in the single node case is fairly simple we want to identify the documents that:
+
+* Relate to this plan, or a prior version of it
+* Are in a status that is non-terminal
+
+For those documents we need to know:
+
+* Which POTENT steps have or have not been processed.
+* Which documents are children
+* The top level parent of any child doc
+
+Finally, it's important to note that the identification of child documents must be strictly deterministic such that we never create a child doc with a different id on a subsequent re-process.
+
+== Persistence for Monitoring
 
 == IGNORE BELOW THIS POINT
 
