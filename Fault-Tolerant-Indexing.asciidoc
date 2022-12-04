@@ -274,8 +274,7 @@ For those documents we need to know:
 To minimize the footprint of the required data we can limit the data we record with the following high level pseudo code
 [source,java,linenums]
 ----
-doc = scanner.findDocument()
-scanners = plan.getScanners()
+doc = scannerStep.findDocument()
 // Note: Avoid potent scanners (anti-pattern)
 potentSteps =  scannerStep.downStreamPotentStepsAndSelfIfPotent() 
 doc.setDownstreamPotentSteps(potentSteps)
