@@ -299,7 +299,7 @@ Thus we write a record for the intention to produce an output (from a potent ste
 
 ==== Columns
 To satisfy the above operations, we need to store the following:
-[cols="1,1"]
+[cols="1,1,1"]
 |===
 | Column |DataType |Description
 
