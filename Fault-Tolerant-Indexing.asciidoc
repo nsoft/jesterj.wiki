@@ -364,13 +364,18 @@ For a Cassandra implementation we care about partitioning, and we would not want
 
 
 ==== Indexes
-We will certainly need to 
+We will certainly need to filter on status so we need a secondary index for that:
+
+[source,sql,linenums]
+----
+CREATE INDEX idx_step_status ON jj_potent_step_status (status);
+----
 
 ==== CQL
 
 [source,sql,linenums]
 ----
-CREATE TABLE jj_potentStepStatus (
+CREATE TABLE jj_potent_step_status (
     docId varchar,
     planName varchar,
     planVersion int,
@@ -383,6 +388,7 @@ CREATE TABLE jj_potentStepStatus (
     updated timestamp,
     PRIMARY KEY (docId,planName,planVersion,scannerName,potentStepName)
 );
+CREATE INDEX idx_step_status ON jj_potent_step_status (status);
 ----
 
 == Persistence for Plan Migration
