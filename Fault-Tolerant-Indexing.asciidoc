@@ -298,7 +298,7 @@ for(eachDownstreamStep():step) {
 Thus we write a record for the intention to produce an output (from a potent step), and update the result after we have processed that step. Documents to be restarted are the set of distinct parent documents, and steps to be skipped are the records that have not been updated with a terminal status.
 
 ==== Columns
-To satisfy the above operations, we need to store the following:
+To satisfy the above operations, we need to store the following in a table named jj_potentStepStatus:
 [cols="1,1,1"]
 |===
 | Column |DataType |Description
@@ -329,12 +329,61 @@ To satisfy the above operations, we need to store the following:
 
 |Status
 |varchar 
-|possible values: PROCESSING,TRANS_ERROR,OBSOLETED,DROPPED,COMPLETE,PERM_ERROR
-|=== 
-==== Keys
-==== Queries
-==== Indexes
+|possible values: PROCESSING,BATCHED,TRANS_ERROR,OBSOLETED,DROPPED,COMPLETE,PERM_ERROR
 
+|message
+|varchar 
+|Any applicable error or explanitory message.
+
+|created
+|timestamp 
+|The time the record was created
+
+|updated
+|timestamp 
+|the time that the record was last updated
+|=== 
+
+
+==== Queries
+The query for [1] in the pseudo code above will be
+[source,sql,linenums]
+----
+SELECT * FROM jj_potentStepStatus WHERE planName=? AND planVersion=? AND status in ('PROCESSING','BATCHED','TRANS_ERROR','DROPPED','COMPLETE')
+----
+
+==== Keys
+The set of the following columns are sufficient to identify a record.
+[source,sql,linenums]
+----
+PRIMARY KEY (docId,planName,planVersion,scannerName,potentStepName)
+----
+
+For a Cassandra implementation we care about partitioning, and we would not want data to all reside on a single node. Plan and scanner names are likely to have low cardinality, whereas docId would be very high cardinality and spread the data evenly across nodes, so that is the partition key. 
+
+
+
+==== Indexes
+We will certainly need to 
+
+==== CQL
+
+[source,sql,linenums]
+----
+CREATE TABLE jj_potentStepStatus (
+    docId varchar,
+    planName varchar,
+    planVersion int,
+    scannerName varchar
+    potentStepName varchar,
+    origParentId varchar,
+    status varchar,
+    message varchar,
+    created timestamp,
+    updated timestamp,
+    PRIMARY KEY (docId,planName,planVersion,scannerName,potentStepName)
+);
+----
 
 == Persistence for Plan Migration
 
@@ -346,7 +395,7 @@ To satisfy the above operations, we need to store the following:
 
 # Persistence
 
-The goal is to ensure that data is never lost. By lost, we mean that the disposition is unknown. Dropping data that is fine so long as we can know that this was done, and why. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
+The goal is to ensure that data is never lost. By lost, we mean that the disposition is unknown. Dropping data is fine so long as we can know that it was dropped, and why. Generally when a system or transient failure occurs, we need to restart processing for any documents fed (or due to be fed) during the interruptions. Since the only entry point into the system is a scanner, processing must be started from the beginning. Once restarted, it may be necessary to avoid repeating POTENT steps, but only if the document is identical to the previous processing. 
 
 Thus, we need to track enough information to answer these core questions **on a per scanner basis**:
  - Does this version of this document need to be processed.
