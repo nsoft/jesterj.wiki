@@ -1,3 +1,14 @@
+
+ifdef::env-github[]
+:imagesdir: https://github.com/nsoft/jesterj/blob/master/code/examples/routing/
+endif::[]
+
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+
 Fault Tolerant Indexing
 =======================
 :toc:
@@ -15,7 +26,7 @@ Fault Tolerant Indexing
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful **shutdown** or **disconnection**. Additionally we will want to handle cases involving **errors** during processing.
 
-** NOTE: this document is not fully implemented until [Issue #84](https://github.com/nsoft/jesterj/issues/84) is resolved **
+WARNING: this document is not fully implemented until https://github.com/nsoft/jesterj/issues/84[Issue #84] is resolved 
 
 === Shutdown
 
@@ -148,7 +159,27 @@ This is a really thorny problem involving collecting the statuses across many ch
 
 So the basic step infrastructure will want to filter previously successful children as soon as they are detected.
 
-## Merging and Sorting documents
+=== Routing Complications
+
+The above complexity in knowing if all child documents have been processed is complicated by the possibility that the hypothetical million line csv produces a variety of children that require different processing steps. JesterJ allows for a DAG of processing steps for just this reason, but if there are POTENT steps for which some child docs (or even some parent docs) do not reach by design, then we need to avoid marking the document and the child document incomplete when they have not reached that step. To identify cases where a document had correctly skipped a branch that has a POTENT step, we need to also record routing decisions.
+
+Conceptually there are two possible categories of router, deterministic and non-deterministic. An example of a deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RouteByStepName.java[RouteByStepName] which looks at a field value and matches it with the name of a down stream step. An example of a non-deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RoundRobinRouter.java[RoundRobinRouter] which balances load across downstream steps. A hypothetical plan might look like this
+
+image::complex-routing.png[]
+
+NOTE: An example plan with complicated, hard to track routing. The blue step is a scanner (document source), Red steps are document outputs (POTENT steps), Green shading indicates a deterministic router and blue shading indicates a non-deterministic router. In a real document processing plan the "ProcessTypeA" and "ProcessTypeB" would normally a path of several steps, but are shown as a single step here for brevity.
+
+To handle this we need to form a completion expression, which would be a boolean expression something like this:
+
+----
+(IndexSolrA && IndexSolrCombined) || (IndexSolrB && IndexSolrCombined && (MessageClientA || MessageClientB || MessageClientC))
+----
+
+The terms can be marked true for an individual child if the child document reached and completed the step and false if it did not. If these substitutions produce an expression that evaluates to true, then the child document does not need to be reprocessed. The parent does not need to be reprocessed if all the child expressions evaluate to true.
+
+ 
+
+== Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
 == Pseudo Code 
