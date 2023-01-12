@@ -167,7 +167,9 @@ Conceptually there are two possible categories of router, deterministic and non-
 
 image::complex-routing.png[]
 
-NOTE: An example plan with complicated, hard to track routing. The blue step is a scanner (document source), Red steps are document outputs (POTENT steps), Green shading indicates a deterministic router and blue shading indicates a non-deterministic router. In a real document processing plan the "ProcessTypeA" and "ProcessTypeB" would normally a path of several steps, but are shown as a single step here for brevity.
+NOTE: An example plan with complicated, hard to track routing. The blue step is a scanner (document source), Red steps are document outputs (POTENT steps), Green shading indicates a deterministic router and blue shading indicates a non-deterministic router. In a real document processing plan the "ProcessTypeA" and "ProcessTypeB" would normally a path of several steps, but are shown as a single step here for brevity. 
+
+WARNING: Though the above example uses writes to solr as a POTENT step, this would indicate an abnormal (and possibly flawed) design for your Solr index. Typically writes to Solr are IDEMPOTENT.
 
 To handle this we need to form a completion expression, which would be a boolean expression something like this:
 
@@ -177,6 +179,7 @@ To handle this we need to form a completion expression, which would be a boolean
 
 The terms can be marked true for an individual child if the child document reached and completed the step and false if it did not. If these substitutions produce an expression that evaluates to true, then the child document does not need to be reprocessed. The parent does not need to be reprocessed if all the child expressions evaluate to true.
 
+IMPORTANT: The expression is the same for all children from any source, and is therefore an attribute of the plan that can be calculated at plan instantiation. From a persistence perspective we just need to know if a child document has completed 
  
 
 == Merging and Sorting documents
