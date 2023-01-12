@@ -213,6 +213,7 @@ if (argsIndicateStartProcessing()) {
   }
   analyzePlanToFindPotentSteps() // identify outputs
   analyzePlanToFindScanners()    // identify inputs
+  calculateCompleteChildExpressionForPlan()
   incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors  [1]
   origDocs<doc,children> = groupByOriginal(incompleteProcessing)
   origDocs = sortByOrigDocScanTimestampAsc(origDocs)  // process in same order as previously seen.
@@ -222,6 +223,7 @@ if (argsIndicateStartProcessing()) {
     potentSteps = scanner.ListPotentSteps() 
 
     // all steps skipable for successful children
+    // This relies on the "Complete Child Expression" described above
     successfulChildren = filterForSuccess(originalDoc.getAllDescendants())
     for(successfulChildren:child) {
       for(potentSteps:step) {
