@@ -172,17 +172,16 @@ NOTE: An example plan with complicated, hard to track routing. The blue step is 
 WARNING: Though the above example uses writes to solr as a POTENT step, this would indicate an abnormal (and possibly flawed) design for your Solr index. Typically writes to Solr are IDEMPOTENT.
 
 === Complete Child Expression
-
+ 
 To handle this we need to form a completion expression that identifies child docs that are fully complete, which would be a boolean expression like this:
 
 ----
 (IndexSolrA && IndexSolrCombined) || (IndexSolrB && IndexSolrCombined && (MessageClientA || MessageClientB || MessageClientC))
 ----
+IMPORTANT: The expression is the same for all children from any source, and is therefore an attribute of the plan that can be calculated at plan instantiation. From a persistence perspective we just need to know if a child document has completed each POTENT step.
 
 The terms can be marked true for an individual child if the child document reached and completed the step and false if it did not. If these substitutions produce an expression that evaluates to true, then the child document does not need to be reprocessed. The parent does not need to be reprocessed if all the child expressions evaluate to true.
 
-IMPORTANT: The expression is the same for all children from any source, and is therefore an attribute of the plan that can be calculated at plan instantiation. From a persistence perspective we just need to know if a child document has completed 
- 
 
 == Merging and Sorting documents
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
