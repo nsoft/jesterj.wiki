@@ -171,7 +171,9 @@ NOTE: An example plan with complicated, hard to track routing. The blue step is 
 
 WARNING: Though the above example uses writes to solr as a POTENT step, this would indicate an abnormal (and possibly flawed) design for your Solr index. Typically writes to Solr are IDEMPOTENT.
 
-To handle this we need to form a completion expression, which would be a boolean expression something like this:
+=== Complete Child Expression
+
+To handle this we need to form a completion expression that identifies child docs that are fully complete, which would be a boolean expression like this:
 
 ----
 (IndexSolrA && IndexSolrCombined) || (IndexSolrB && IndexSolrCombined && (MessageClientA || MessageClientB || MessageClientC))
