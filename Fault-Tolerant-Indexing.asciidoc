@@ -342,7 +342,7 @@ To satisfy the above operations, we need to store the following in a table named
 
 |docId
 |varchar 
-|URI: for parents a URL, for children a URN encoding the parentURL in the r section
+|URI
 
 |origParentId
 |vachar
@@ -350,27 +350,27 @@ To satisfy the above operations, we need to store the following in a table named
 
 |planName
 |varchar 
-|The name of the plan (should not change)
+|The name of the plan 
 
 |planVersion
 |int 
-|serial number assigned by JesterJ when serialVersionUID of the plan changes (see section on Persistence for Plan Monitoring)
+|version of the plan
 
 |scannerName
 |varchar 
-|The name of the scanner (don't change needlessly!)
+|The name of the scanner 
 
 |potentStepName
 |varchar 
-|The name of the potent step (don't change needlessly!)
+|The name of the potent step 
 
 |Status
 |varchar 
-|possible values: PROCESSING,BATCHED,TRANS_ERROR,OBSOLETED,DROPPED,COMPLETE,PERM_ERROR
+|possible values: see Status class
 
 |message
 |varchar 
-|Any applicable error or explanitory message.
+|Any applicable error or explanatory message.
 
 |created
 |timestamp 
