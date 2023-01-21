@@ -422,6 +422,7 @@ CREATE TABLE jj_potent_step_status (
     planVersion int,
     scannerName varchar
     potentStepName varchar,
+    parentId varchar,
     origParentId varchar,
     status varchar,
     message varchar,
