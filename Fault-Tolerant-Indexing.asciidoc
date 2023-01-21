@@ -342,11 +342,15 @@ To satisfy the above operations, we need to store the following in a table named
 
 |docId
 |varchar 
-|URI
+|URI identifying the document and corresponding to the location at which it can be found.
+
+|parentId
+|vachar
+|URI of the immediate parent
 
 |origParentId
 |vachar
-|URL
+|URI of the ultimate parent document
 
 |planName
 |varchar 
