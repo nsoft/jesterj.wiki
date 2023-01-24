@@ -189,7 +189,7 @@ The terms can be marked true for an individual child if the child document reach
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
 
 === Transmission of full version history.
-JesterJ will not endeavor to solve what I will call the "Transient Version" problem. Specifically FTI will not ensure that the delete message ever shows up in the destination for the following case:
+JesterJ will not endeavor to solve what I will call the "Transient Version" problem. Specifically FTI will not ensure that all versions of a document are sent to all destinations for the following case:
 
 . Document X is scanned
 . Document X traverses the configured plan 
