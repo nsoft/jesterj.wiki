@@ -462,7 +462,3 @@ CREATE TABLE jj_potent_step_status (
 CREATE INDEX idx_step_status ON jj_potent_step_status (status);
 ----
 
-== Persistence for Plan Migration
-
-== Persistence for Monitoring
-
