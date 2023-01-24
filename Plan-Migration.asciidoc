@@ -1,4 +1,11 @@
-NOTE: This feature is not yet implemented.
+:tip-caption: :bulb:
+:note-caption: :information_source:
+:important-caption: :heavy_exclamation_mark:
+:caution-caption: :fire:
+:warning-caption: :warning:
+
+
+WARNING: This feature is not yet implemented.
 
 When a plan is started with changes and has a new version, we need to be able to know what to do with any in-flight documents left over from the previous plan. The default behavior will be to simply ignore them. But at some point we will want to ensure that there is a way of migrating them to the existing plan or alerting the user that there is no applicable migration path. Some cases we need to handle include:
 
