@@ -233,12 +233,7 @@ if (argsIndicateStartProcessing()) {
   initializePersistentStore()
   plan = loadPlanFromUserSuppliedJar()
   if(newPlanVersion(plan)) {  // based on serialVersionUID of plan
-    recordCriticalPlanAttributes()
-    if(hasPriorVersion(plan) {
-      plan.migration() // step name translations, id rewrites, etc.
-    }
-  } else {
-    verifyCriticalPlanAttributesHaveNotChanged()  // no scanners subtracted, no new downstream potent steps
+    doPlanMigration() // (future feature)
   }
   analyzePlanToFindPotentSteps() // identify outputs
   analyzePlanToFindScanners()    // identify inputs
