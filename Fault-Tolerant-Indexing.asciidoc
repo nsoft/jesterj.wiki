@@ -183,8 +183,37 @@ IMPORTANT: The expression is the same for all children from any source, and is t
 The terms can be marked true for an individual child if the child document reached and completed the step and false if it did not. If these substitutions produce an expression that evaluates to true, then the child document does not need to be reprocessed. The parent does not need to be reprocessed if all the child expressions evaluate to true.
 
 
-== Merging and Sorting documents
+== Out of Scope Issues
+
+=== Merging and Sorting
 We will not attempt to handle merging and Sorting of documents across the DAG. This type of design is a major anti-pattern because it implies a retention of arbitrary numbers of documents. Such tasks must be handled outside of JesterJ in a DBMS or other system designed to hold large sets of data and perform calculations on sets of data efficiently. JesterJ is not a database and will not try to support database operations. Systems like this will likely require custom code to stash intermediate states in a store that can perform these operations, and then initiate a second plan for further processing, or at least be read by a second input/source step (scanner) in the plan.
+
+=== Transmission of full version history.
+JesterJ will not endeavor to solve what I will call the "Transient Version" problem. Specifically FTI will not ensure that the delete message ever shows up in the destination for the following case:
+
+. Document X is scanned
+. Document X traverses the configured plan 
+. Document X is emitted to destinations A and B
+. Document X is updated to v2
+. On a subsequent scan Document X(v2) is scanned.
+. Document X(v2) traverses the configured plan 
+. Document X(v2) is emitted to destination A
+. Document X(v2) is NOT emitted to destination B because of a JesterJ shutdown/crash/power issue
+. Document X is updated to v3 **before JesterJ is restarted**
+. JesterJ is restarted 
+. On startup, JesterJ will re-read X and send it for processing again.
+. Document X(v3) is emitted to destinations A and B
+
+
+WARNING: X(v2) will never reach B
+
+This is because JesterJ does not store the content of documents in a persistent store while processing. Such a feature requires a lot of extra disk IO or network traffic. Cassandra is used for FTI and massive numbers of deletes of full document content are... "worrisome". If at some time JesterJ does solve this issue it will be as a configurable option, and turning on that option may require configuration of a secondary data store. 
+
+NOTE: If such a use case is truly important to you there's nothing to stop you from writing a processor node that records what was sent into the plan in the first step, and then adding a callback in Solr as a custom update processor that can mark it as "received". Your custom processor would then load the missed version(s) and emit a document for each version, and the current version. Assuming these were all destined for a constant path they should then arrive in correct order (though we don't have any tests for this right now). Obviously any randomizing routers or versions that take different paths could lead to out of order delivery
+
+=== Ordered Delivery
+Since JesterJ allows for routing documents through paths that may have a different number of steps, and may perform differing operations that take arbitrary amounts of time, there is no way to guarantee that sending documents A, B, C will result in them being indexed in the same order.
+
 
 == Pseudo Code 
 The below code is meant to represent what needs to happen for a single node system that does not need to worry about the possibility of other nodes being up. Additional logic will be required when clustering is introduced for 2.0.
