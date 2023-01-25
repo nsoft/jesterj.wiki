@@ -412,6 +412,10 @@ To satisfy the above operations, we need to store the following in a table named
 |varchar 
 |Any applicable error or explanatory message.
 
+|docHash
+|varchar 
+|hash of the document content for change detection
+
 |created
 |timestamp 
 |The time the record was created
@@ -462,6 +466,7 @@ CREATE TABLE jj_potent_step_status (
     origParentId varchar,
     status varchar,
     message varchar,
+    docHash varchar,
     created timestamp,
     updated timestamp,
     PRIMARY KEY (docId,planName,planVersion,scannerName,potentStepName)
