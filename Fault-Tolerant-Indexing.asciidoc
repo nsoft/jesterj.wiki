@@ -163,7 +163,16 @@ So the basic step infrastructure will want to filter previously successful child
 
 The above complexity in knowing if all child documents have been processed is complicated by the possibility that the hypothetical million line csv produces a variety of children that require different processing steps. JesterJ allows for a DAG of processing steps for just this reason, but if there are POTENT steps for which some child docs (or even some parent docs) do not reach by design, then we need to avoid marking the document and the child document incomplete when they have not reached that step. To identify cases where a document had correctly skipped a branch that has a POTENT step, we need to also account for routing decisions.
 
-Conceptually there are two possible categories of router, deterministic and non-deterministic. An example of a deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RouteByStepName.java[RouteByStepName] which looks at a field value and matches it with the name of a down stream step. An example of a non-deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RoundRobinRouter.java[RoundRobinRouter] which balances load across downstream steps. A hypothetical plan might look like this
+Conceptually there are two possible attributes of a router, determinism and distribution. 
+
+==== Determinism
+An example of a deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RouteByStepName.java[RouteByStepName] which looks at a field value and matches it with the name of a down stream step. An example of a non-deterministic router is https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/RoundRobinRouter.java[RoundRobinRouter] which balances load across downstream steps.
+
+==== Distribution
+A fully distributive router is one that sends an identical copy of a document to every downstream steps. A partially distributive router sends a copy to only a portion of the downstream steps. RouteByStepName is partially distributive and https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/routers/DuplicateToAll.java[DuplicateToAll] is fully distributive
+
+==== Example
+The following image shows an example plan with routers that vary in both dimensions
 
 image::complex-routing.png[]
 
@@ -171,14 +180,17 @@ NOTE: An example plan with complicated, hard to track routing. The blue step is 
 
 WARNING: Though the above example uses writes to solr as a POTENT step, this would indicate an abnormal (and possibly flawed) design for your Solr index. Typically writes to Solr are IDEMPOTENT.
 
+==== Discussion
+Fault tolerance can only be achieved to the extent we are able to predict the destination of the document. When faced with a non-deterministic routing scenario any valid downstream path represents a completion. Thus plan authors have to be very wary of unequal paths downstream of a non-deterministic router, and if the non-deterministic paths include POTENT steps fault tolerance will fail. We should detect and error out any plan with such a configuration that also turns on fault tolerance.
+
 === Complete Child Expression
  
-To handle this we need to form a completion expression that identifies child docs that are fully complete, which would be a boolean expression like this:
+To handle this we need to form a completion expression that identifies child docs that are fully complete, which would be a boolean expression like this for the original document format scanner:
 
 ----
-(IndexSolrA && IndexSolrCombined) || (IndexSolrB && IndexSolrCombined && (MessageClientA || MessageClientB || MessageClientC))
+(LineItemIndex && IndexSolrCombined) || (IndexSolrB && IndexSolrCombined && (MessageClientA || MessageClientB || MessageClientC))
 ----
-IMPORTANT: The expression is the same for all children from any source, and is therefore an attribute of the plan that can be calculated at plan instantiation. From a persistence perspective we just need to know if a child document has completed each POTENT step.
+IMPORTANT: The expression is the same for all children from any source, and is therefore an attribute of the scanner that can be calculated at plan instantiation. From a persistence perspective we just need to know if a child document has completed each POTENT step.
 
 The terms can be marked true for an individual child if the child document reached and completed the step and false if it did not. If these substitutions produce an expression that evaluates to true, then the child document does not need to be reprocessed. The parent does not need to be reprocessed if all the child expressions evaluate to true.
 
