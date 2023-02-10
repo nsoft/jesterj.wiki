@@ -384,8 +384,37 @@ void recordPotentStepStatus() {
 
 Thus we write a record for the intention to produce an output (when we scan), and write a new event we have processed a step in which the status has changed, but only for potent steps that have not yet been completed and the current step we just completed. Documents to be restarted are the set of distinct parent documents, and steps to be skipped are the records that have not been updated with a terminal status.
 
+==== Keys
+
+REWORKING THIS SECTION
+
+==== Queries
+
+REWORKING THIS SECTION
+
+
+==== Indexes
+We will certainly need to filter on status so we need a secondary index for that:
+
+[source,sql,linenums]
+----
+CREATE INDEX idx_step_status ON jj_potent_step_status (status);
+----
+
+We also want to ignore error counts greater than some value so that will also be a filter
+
+[source,sql,linenums]
+----
+CREATE INDEX idx_error_count ON jj_potent_step_status (status);
+----
+
+
+==== Keys revisited
+
+REWORKING THIS SECTION
+
 ==== Columns
-To satisfy the above operations, we need to store the following in a table named jj_potentStepStatus:
+To satisfy the above operations, we need find a way to store the following data:
 
 [cols="1,1,1"]
 |===
@@ -402,18 +431,6 @@ To satisfy the above operations, we need to store the following in a table named
 |origParentId
 |vachar
 |URI of the ultimate parent document
-
-|planName
-|varchar 
-|The name of the plan 
-
-|planVersion
-|int 
-|version of the plan
-
-|scannerName
-|varchar 
-|The name of the scanner 
 
 |potentStepName
 |varchar 
@@ -434,43 +451,11 @@ To satisfy the above operations, we need to store the following in a table named
 |created
 |timestamp 
 |The time the record was created
+|===
 
 
 To heuristically detect errors we want to identify documents which have consistently erred out. Keeping a count of errors either requires updating the status records
 
-
-==== Queries
-The query for [1] in the pseudo code above will be similar to
-[source,sql,linenums]
-----
-SELECT docid, scannerName, potentStepName, origName, status FROM jj_potentStepStatus WHERE planName=? AND planVersion=? AND status in ('PROCESSING','BATCHED','TRANS_ERROR','DROPPED','COMPLETE')
-----
-
-==== Keys
-The set of the following columns are sufficient to identify a record.
-[source,sql,linenums]
-----
-PRIMARY KEY (docId,planName,planVersion,scannerName,potentStepName)
-----
-
-For a Cassandra implementation we care about partitioning, and we would not want data to all reside on a single node. Plan and scanner names are likely to have low cardinality, whereas docId would be very high cardinality and spread the data evenly across nodes, so that is the partition key. 
-
-
-
-==== Indexes
-We will certainly need to filter on status so we need a secondary index for that:
-
-[source,sql,linenums]
-----
-CREATE INDEX idx_step_status ON jj_potent_step_status (status);
-----
-
-We also want to ignore error counts greater than some value so that will also be a filter
-
-[source,sql,linenums]
-----
-CREATE INDEX idx_error_count ON jj_potent_step_status (status);
-----
 
 ==== CQL
 
