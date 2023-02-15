@@ -28,6 +28,8 @@ Fault tolerance is the property of gracefully recovering from a failure. In the 
 
 WARNING: this document is not fully implemented until https://github.com/nsoft/jesterj/issues/84[Issue #84] is resolved 
 
+NOTE: *Edit 2/15/2023: several parts of the below have not survived contact with actual implementation. A post-implementation update will be the final task for issue 84*
+
 === Shutdown
 
 When a document is being processed it is initially read or received from a source. After it is read/received it spends some amount of time progressing through steps that conduct a variety of transformations, and enrichments. At one or more points the document, or information derived from the document is transmitted to one or more external systems. In our case the primary focus is transmission to a search engine, but transmission to multiple search engines, or to secondary systems may also be important. For example a document in a a back end filesystem or CMS might be read, and processed by JesterJ. The plan with which JesterJ is configured might include a step to emit the extracted text from the document to a search engine for indexing, and another step to ftp the original document to a filesystem served by an http server that will be linked in the search results. 
