@@ -417,17 +417,12 @@ Finally, to determine if a document has been seen before we use this query. Nota
 
 
 ==== Indexes
-We will certainly need to filter on status so we need a secondary index for that:
+Indexes are not great for write performance, so finding a way to eliminate this might be desirable in the future, but for expedience we support our need to filter on status with a single secondary index:
 
-[source,sql,linenums]
+[source,java,linenums]
 ----
-CREATE INDEX idx_step_status ON jj_potent_step_status (status);
+  public static final String CREATE_INDEX_STATUS = 
+      "CREATE INDEX IF NOT EXISTS jj_ft_idx_step_status ON %s.jj_output_step_status (status);";
 ----
 
-We also want to ignore error counts greater than some value so that will also be a filter
-
-[source,sql,linenums]
-----
-CREATE INDEX idx_error_count ON jj_potent_step_status (status);
-----
 
