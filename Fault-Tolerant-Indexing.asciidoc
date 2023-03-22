@@ -365,6 +365,8 @@ All of this eventually leaves us with a table that looks like:
           "WITH CLUSTERING ORDER BY (created DESC, createdNanos DESC);";
 ----
 
+The %s is replace by the calculated keyspace name which might be something like: `jj_95d6881b327e0463dba77016ce1901b8`
+
 ==== Queries
 
 REWORKING THIS SECTION
