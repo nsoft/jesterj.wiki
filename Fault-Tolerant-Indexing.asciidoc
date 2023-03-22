@@ -121,7 +121,6 @@ Destinations always involve some sort of persistent external side effect in a sy
 
 NOTE: I am of course excluding side effects like running up the energy bill at the hosting company, or a DOS attack vs other processes on the machine. These are not supported use cases.
 
-=== Delivery Guarantee
 
 
 === Types of Side Effecting Steps
@@ -141,6 +140,9 @@ It is impossible to guarantee proper handling of a document in a fault tolerant 
  - PRESERVING - the document is unaltered and the output of the step that will be handed to the next step exactly matches the input, drop or otherwise  ignore the document.
 
 Fault tolerance is not possible if a step that is both POTENT and MUTATING step is also emitting the document for further processing. The use of any such step might be considered an anti-pattern since there is no point in causing mutations that will not be recorded somewhere, and if the mutations are made in advance of persistence, they could have been a separate step. Good step design will choose between either POTENT or MUTATING, but not all systems need fault tolerance so this will only result in an error if fault tolerance is enabled and a step that is both POTENT and MUTATING is has successor steps.  
+
+=== Delivery Guarantees
+For reasons discussed very well https://blog.bulloak.io/post/20200917-the-impossibility-of-exactly-once/[elsewhere] the highly desirable ideal of only once delivery is theoretically impossible if one does not control both the sender and receiver. This leaves us with the options of "at least once" delivery and "at most once" delivery. These guarantees are technically easy to meet, but of course the goal is to keep the result as close to "only once" delivery as possible. In JesterJ the strategy is to write a system that *would* give only once delivery except for the "two generals problem" and then write the status to Cassandra and conduct the send in close proximity. The order of the operations would determine which guarantee we provide. If we write the status first, and then conduct the send the result is no more than once delivery. If we conduct the send and then write the status the result will be at least once delivery. This will imply that our divergence from only once delivery will be exacerbated by the overloading of the system running JesterJ since that will raise the likelihood and duration of thread pausing between the two critical operations. The goal is to diverge in a predictable manner. The first option JesterJ will provide in 1.0 is "at most once" and then subsequently the option to use "at least once" for some or all outputs will be added.
 
 === Child Documents
 
