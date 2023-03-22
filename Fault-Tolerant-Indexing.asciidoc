@@ -108,16 +108,20 @@ If a document starts processing in a stage, and does not exit the stage in a tim
 
 === Document Status Tracking
 
-The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline for a particular document. In truth, the document itself is entirely unimportant. What is important is the execution of steps that have an possible external side effect.
+The notion that a document has a singular status is a reduction from the trivial case of a perfectly linear pipeline for a particular document. In truth, the document itself is entirely unimportant. What is important is the execution of steps that have an possible external side effect, and ensuring that when routers clone documents each path to which a clone might be routed is completed. Therefore a status relates to the tuple <docId,source,cloning_step_list,destination>
 
 === External Side Effects
 
-This is the more common case where the important effect is an output to a system external to the JesterJ system. Common examples would be:
+Destinations always involve some sort of persistent external side effect in a system external to the JesterJ. There is no point in running a step that has no persistent side effect when it is not followed by a subsequent step that produces a side effect.  Common examples would be:
 
 * Indexing the document into a search engine
 * Placing an event on a queue notifying external listeners of the document's availability
 * Archiving a copy of the original document to a file system or other store.
 * Initiating an incremental update to corpus statistics every Nth document.
+
+NOTE: I am of course excluding side effects like running up the energy bill at the hosting company, or a DOS attack vs other processes on the machine. These are not supported use cases.
+
+=== Delivery Guarantee
 
 
 === Types of Side Effecting Steps
@@ -125,7 +129,7 @@ There are 3 possible levels of side effect which we will refer to as SAFE, IDEMP
 
  - SAFE steps are ones that have no side effects. These steps do not need to be tracked for fault tolerance.
  - IDEMPOTENT steps are ones that do have a side effect but can be repeated any number of times. The order of a set of IDEMPOTENT steps is important but if the same idempotent steps are performed in the same order the result should also be IDEMPOTENT. In JesterJ step order is only guaranteed within a particular path through the plan's DAG, so there's no need to track order of execution for the purposes of fault tolerance. Designing a processing plan with execution order dependencies across disparate paths through the DAG is a failed plan design.
- - POTENT is a term I am coining for this discussion to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
+ - POTENT is a term I am coining for this discussion and for use in the code to take the place of the cumbersome and verbally confusing "NON-IDEMPOTENT". This refers to any step which must only be executed once for a particular document, such as a step that invokes an API that incurs a usage fee, or increments a persistent value. 
 
 It is important to note that the handling of POTENT steps is very closely tied to the notion of document identity and the built in data derived hash codes that drive our default fault tolerance indexing implementation will consider versions of a document to be distinct documents (i.e. if you update a word doc with new formatting elements, it would change the hash code and therefore be handled as a novel document.
 
