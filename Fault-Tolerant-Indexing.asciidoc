@@ -384,7 +384,46 @@ The %s is replace by the calculated keyspace name which might be something like:
 
 ==== Queries
 
-REWORKING THIS SECTION
+These tables support the following queries
+
+[source,java,linenums]
+----
+  static final String FIND_STRANDED_STATUS =
+      "SELECT docid FROM %s.jj_output_step_status " +
+          "WHERE status = ?" +
+          " PER PARTITION LIMIT 1";
+----
+
+[source,java,linenums]
+----
+  static final String FIND_ERRORS =
+      "SELECT docid, created FROM %s.jj_output_step_status " +
+          "WHERE status = 'ERROR' " +
+          " PER PARTITION LIMIT 1";
+----
+
+[source,java,linenums]
+----
+  static final String FIND_HIST =
+      "SELECT docid, status, created FROM %s.jj_output_step_status " +
+          "WHERE docid = ? " +
+          " PER PARTITION LIMIT ?";
+----
+
+[source,java,linenums]
+----
+  static final String FIND_LATEST_STATUS =
+      "SELECT docid, created, status FROM %s.jj_output_step_status " +
+          "WHERE docId = ? " +
+          "PER PARTITION LIMIT 1";
+----
+
+[source,java,linenums]
+----
+  static String FTI_CHECK_DOC_HASH = "SELECT docHash from %s.jj_scanner_doc_hash " +
+      "WHERE docid = ? " +
+      "LIMIT 1";
+----
 
 
 ==== Indexes
