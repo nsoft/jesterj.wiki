@@ -245,14 +245,18 @@ if (argsIndicateStartProcessing()) {
   if(newPlanVersion(plan)) {  // based on serialVersionUID of plan
     doPlanMigration() // (future feature)
   }
-  analyzePlanToFindDestinations() // identify potent and idempotent steps
-  analyzePlanToFindSources()    // identify inputs, and (eventually) sources of child documents
-  incompleteProcessing = queryPersistentStoreForIncompleteDocs() // in progress and transient errors  [1]
-  processIncompleteDocuments()
-  initiateNormalScan()
-} else {
-  // do plan visualization, reporting, whatever other operation
+  plan.start()
 }
+
+----
+
+Within the plan the scanners are in charge of handling the discovery of their own incomplete documents.
+
+[source,java,linenums]
+----
+  incompleteDocIds = queryPersistentStoreForIncompleteDocs() // in progress and transient errors
+  processIncompleteDocuments(incompleteDocIds)
+  initiateNormalScanning()
 ----
 
 [source,java,linenums]
@@ -269,9 +273,10 @@ void  processIncompleteDocuments(incompleteDocIds) {
 [source,java,linenums]
 ----
 doc = queue.takeDoc()
-if (doc.getIncompleteDestinations().contains(this) {
+if (this.isSafe() || doc.getIncompleteDestinations().contains(this) {
   processDoc(doc)
 } else {
+  // skip any destinations not listed on the doc
   sendToNext(doc) 
 }
 ----
