@@ -325,6 +325,9 @@ The above pseudo-code contains one query (at [1]) and one write (used twice at [
 For those documents we need to know:
 
 * Which POTENT steps have or have not been processed.
+
+Eventually (to resolve issue #177) we will also want to know
+
 * Which documents are children
 * The top level parent of any child doc
 
@@ -332,38 +335,35 @@ For those documents we need to know:
 
 Cassandra is best used with a heavy write, occasional read, rarely update/delete pattern. Status changes for documents can be thought of as events which naturally lend them to a time series data design. Thus we hope to write document status events ordered by timestamp, and when we have a question about a document, we will query the most recent events for that document and inspect the result.
 
-To minimize the footprint of the required data we can limit the data we record with the following high level pseudo code
-
-[source,java,linenums]
-----
-// when the scanner finds the document
-doc = scannerStep.findDocument()
-doc.setDownstreamPotentSteps(scannerStep.getPendingPotentStepst())
-doc.setSkippableSteps()
-doc.recordPotentStepStatus()
-
-// After each step
-doc.setPendingPotentSteps(step.getPendingPotentStepst()) 
-if(doc.statusChanged) {
-  doc.recordPotentStepStatus() // resets statusChanged flag
-}
-scanner.sendToNext(doc)
-
----------
-// detail for recordPotentStepStatus
-void recordPotentStepStatus() {
-  for(potentSteps:step) {
-    recordPotentStepStatus(step,getStatus())
-  }
-  this.statusUpdated = false;
-}
-----
-
-Thus we write a record for the intention to produce an output (when we scan), and write a new event we have processed a step in which the status has changed, but only for potent steps that have not yet been completed and the current step we just completed. Documents to be restarted are the set of distinct parent documents, and steps to be skipped are the records that have not been updated with a terminal status.
+Thus we need to write a record for the intention to produce an output (when we scan), and write a new event when we produce that output. Documents to be restarted are the set of documents that have not been updated with a terminal status. In other-words, if the most recent event for a document is not a terminal status, that document needs to be reprocessed.
 
 ==== Keys
 
-REWORKING THIS SECTION
+We would LIKE to have a key for each event that contains all the elements of document identity above plus a time stamp. There are two problems. 
+
+First, since this is meant to be an event stream, and also because Cassandra is much better at writes than updates, we want to be sure we never overwrite an event that is previously written. The goal is to have our system processing documents very fast and we would want to be able to eventually support up to a million documents per second across many cooperating instances of JesterJ and thus a simple milisecond precision time stamp might well be insufficient for distinguishing consecutive writes. Thus two additional columns are added, one with a nano second precision, and another with a random number, because disparate machines will have differing start points for nano-time and might still overlap. Of these two columns, we could potentially eliminate the nano time one but within a single machine it provides some additional ordering that can be useful, so we won't optimize it out until that seems necessary.
+
+Secondarily we need to access only the documents for a particular scanner, plan and plan version, which implies a set of filter, but since we will also be sorting via time (to find the most recent status) and possibly also querying for events relating to a particular document (another filter) such a design does not play well with Cassandra. Cassandra is not designed for high numbers of filters restricting the results unless those filters are all partition keys and then all keys are required, so "all docs for a scanner" or the "last three events for a destination" is not efficient if docId is part of the key for example. However, since we always know the scanner, plan, plan version and destination, and we never need to read those columns from the results, there is a way to "cheat" and get some free filtering. To do this we create a separate keyspace for each scanner/plan/version and remove those values from the primary key. Thus every time we do a query we calculate the name of the keyspace from the scanner/plan/version thereby restricting the results as desired. An additional wrinkle is that the keyspace names in Cassandra have a limited length and therefore the arbitrary length of plan names and step names (and thus destination names) becomes an issue. To work around this the components that identify the keyspace are hashed into an MD5 hash which is then used as the ultimate keyspace name. 
+
+All of this eventually leaves us with a table that looks like:
+
+[source,java,linenums]
+----
+  public static final String CREATE_FT_TABLE =
+      "CREATE TABLE IF NOT EXISTS %s.jj_output_step_status (" +
+          "docId varchar, " + // k1
+          "docHash varchar, " +
+          "parentId varchar, " +
+          "origParentId varchar, " +
+          "outputStepName varchar, " +
+          "status varchar, " +
+          "message varchar, " +
+          "antiCollision int, " + // C3 avoid collisions on systems with poor time resolution
+          "created timestamp, " + // C1
+          "createdNanos int, " + // C2 best effort for ordering ties in timestamp, just the nanos
+          "PRIMARY KEY (docId, created,createdNanos,outputStepName,antiCollision)) " +
+          "WITH CLUSTERING ORDER BY (created DESC, createdNanos DESC);";
+----
 
 ==== Queries
 
