@@ -364,6 +364,21 @@ All of this eventually leaves us with a table that looks like:
           "PRIMARY KEY (docId, created,createdNanos,outputStepName,antiCollision)) " +
           "WITH CLUSTERING ORDER BY (created DESC, createdNanos DESC);";
 ----
+The above however is not suitable for detecting changes in documents, because there would be multiple tables to check per document so a second table is used for that which does not include outputStepName:
+
+[source,java,linenums]
+----
+  public static final String CREATE_DOC_HASH =
+      "CREATE TABLE IF NOT EXISTS %s.jj_scanner_doc_hash (" +
+          "docId varchar, " +       // k1
+          "created timestamp, " +   // C1
+          "createdNanos int, " +    // C2 best effort for ordering ties in timestamp, just the nanos
+          "antiCollision int, " +   // C3 avoid collisions on systems with poor time resolution
+          "hashAlg varchar, " +     //
+          "docHash varchar, " +
+          "PRIMARY KEY ((docId),created,createdNanos,antiCollision)) " +
+          "WITH CLUSTERING ORDER BY (created DESC, createdNanos DESC);";
+----
 
 The %s is replace by the calculated keyspace name which might be something like: `jj_95d6881b327e0463dba77016ce1901b8`
 
