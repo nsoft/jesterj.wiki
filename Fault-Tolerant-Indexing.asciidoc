@@ -386,6 +386,8 @@ The %s is replace by the calculated keyspace name which might be something like:
 
 These tables support the following queries
 
+When we need to find a list of documents for which processing is incomplete for a given status/scanner/plan/version we use the following query once for each non-terminal status we are interested in:
+
 [source,java,linenums]
 ----
   static final String FIND_STRANDED_STATUS =
@@ -394,13 +396,7 @@ These tables support the following queries
           " PER PARTITION LIMIT 1";
 ----
 
-[source,java,linenums]
-----
-  static final String FIND_ERRORS =
-      "SELECT docid, created FROM %s.jj_output_step_status " +
-          "WHERE status = 'ERROR' " +
-          " PER PARTITION LIMIT 1";
-----
+Since we wish to allow for a "heuristic" permanent failure scenario we need to check for non-errors back into the the event history and declare the document dead if there are no recent examples of success related statuses for that document. The per partition limit determines how far back in time we are looking. For the latest status we can set this to one.
 
 [source,java,linenums]
 ----
@@ -410,13 +406,7 @@ These tables support the following queries
           " PER PARTITION LIMIT ?";
 ----
 
-[source,java,linenums]
-----
-  static final String FIND_LATEST_STATUS =
-      "SELECT docid, created, status FROM %s.jj_output_step_status " +
-          "WHERE docId = ? " +
-          "PER PARTITION LIMIT 1";
-----
+Finally, to determine if a document has been seen before we use this query. Notably in this case the calculated keyspace *omits* the destination step portion, and so this table spans all destinations for a given scanner. This is important to avoid repeat processing in partial success interrupted by shutdown scenarios.
 
 [source,java,linenums]
 ----
