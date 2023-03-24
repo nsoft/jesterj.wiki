@@ -106,9 +106,13 @@ Note that if you are using a different version of Solr than JesterJ, you may wan
 
 ### SendToSolrCloudProcessor
 
+This is how you get documents into Solr! This is typically the final step in the primary path through your ingestion plan. This processor provides batching to ensure solr is used efficiency, and it has an automatic fallback when a batch fails, that re-sends the documents individually to ensure that as many documents as possible make it into your index, and it's easy to determine which documents actually have problems.
+
 ## Abstract Base Classes
 These classes may be useful in writing your own processors
+
 ### BatchProcessor
 
+Extend this class if you want to write your own processor that sends documents somewhere else (like Elastic, or Algolia, Coveo, or any other system that benefits from receiving data in baches).
 
 test edit
