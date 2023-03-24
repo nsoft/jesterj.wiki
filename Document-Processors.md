@@ -87,11 +87,19 @@ Extracts text and metadata from the document's data via Apache Tika. Can be prov
 ## Data Flow
 These processors relate to the flow of data through the ingestion DAG.
 ### LogAndDrop
+
+This processor is for any case where you want to explicitly drop a document based on the results of the logic in a router. The most likely use case for this is as one of the destinations for a RouteByStepName router if the value of a field can be used to determine that the document is not useful for your search index.
+
 ### LogAndFail
+
+This processor is similar to LogAndDrop except the result will be an error. JesterJ will attempt to reprocess the document and so usually this is only useful for testing error scenarios.
 
 ## Solr Specific
 These processors prepare or send data to Apache Solr
 ### PreAnalyzeFields
+
+This processor allows you to move the vast majority of the work that solr does when indexing OUT of solr. If you have a very heavy analysis phase using this processor could keep your index responsive to queries even under heavy indexing load, because the heavy load will slow down JesterJ not solr! The configuration for this processor allows you to provide your solr's schema.xml (or current managed_schema) to jesterj, and then JesterJ uses Solr classes to read the schema and pre-populate the fields with Solr's preanalyzed json data. See https://solr.apache.org/guide/solr/latest/indexing-guide/external-files-processes.html#the-preanalyzedfield-type for further information.
+
 ### SendToSolrCloudProcessor
 
 ## Abstract Base Classes
