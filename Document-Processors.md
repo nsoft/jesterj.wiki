@@ -1,7 +1,7 @@
 Document processors are the heart of what JesterJ is about. Everything else in the system is meant to procure data and feed it to the document processors in an orderly fashion. JesterJ aims to provide useful document processors that when used in combination can serve most common use cases. When unique use cases arrive it should also be easy to create custom processors.
 
 # Writing Custom Processors
-[foo](bar)
+
 This should be easy. If it's not please file an issue here in github! All you need to do is implement [`org.jesterj.ingest.model.DocumentProcessor`](https://github.com/nsoft/jesterj/blob/master/code/ingest/src/main/java/org/jesterj/ingest/model/DocumentProcessor.java) and pass an instance of your processor to `StepImpl.Builder.withProcessor()`. That is the only hard requirement right now, but here are some suggestions for smoother operation and adaptability to future releases:
 
 ## Guidelines
