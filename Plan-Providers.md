@@ -24,25 +24,3 @@ If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-
 
 ![](https://user-images.githubusercontent.com/3340874/41824296-ed4c3eae-77db-11e8-876f-69426007b198.png)
  
-# Troubleshooting
-When a document fails in the pipeline, the message/stack trace may not be easily found and in a large ingest the logs might even have rolled over. Jesterj keeps a record of each document it processed and the final status. Documents that ended with an error and the step on which they failed can be identified by querying the internal Cassandra datastore like this:
-```
-$ bin/cqlsh -u cassandra -p cassandra
-Connected to jjCassandra at ::1:9042.
-[cqlsh 5.0.1 | Cassandra 4.0-alpha3-SNAPSHOT | CQL spec 3.4.5 | Native protocol v4]
-Use HELP for help.
-
-cassandra@cqlsh> use jj_logging;
-cassandra@cqlsh:jj_logging> select docid, status, message from fault_tolerant where status = 'ERROR';
-
- status | message
---------+-------------------------------------------------------------------------------------------------------------------------------------------------
-  ERROR |   Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6187297.nxml terminated (ERROR) after StaxExtract
-  ERROR |   Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6190194.nxml terminated (ERROR) after StaxExtract
-  ERROR | Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6187357.nxml terminated (ERROR) after StaxExtract_2
-  ERROR | Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6187346.nxml terminated (ERROR) after StaxExtract_2
-  ERROR |       Document processing for file:///mnt/data1/jesterj/customer/pubmed/Malar_Res_Treat/PMC4811621.nxml terminated (ERROR) after StaxExtract_2
-  ERROR |   Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6187309.nxml terminated (ERROR) after StaxExtract
-  ERROR |   Document processing for file:///mnt/data1/jesterj/customer/pubmed/Micromachines_(Basel)/PMC6316489.nxml terminated (ERROR) after StaxExtract
-
-```
