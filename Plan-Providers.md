@@ -14,7 +14,7 @@ You can see an example of this here:
 Notice that the key method is organized as follows:
 
 1. Step builder instantiations
-1. Step builder configuration
+1. Step builder configuration, including addition of builders for Processors at each step.
 1. Addition of steps to the plan with specification of predecessor steps
 
 This organization is recommended, but not required. The organization of this method may be varied in any fashion that is valid java syntax.
