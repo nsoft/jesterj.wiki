@@ -6,11 +6,11 @@ JesterJ is a system for loading data into search engines. It is possible to use 
 
 ## Is it stable? 
 
-Version 0.1 is not really useful. As of April 2017, unreleased 1.0 versions have demonstrated up times approaching  1 month of continuous running in a production capacity. Stability is NOT "four nines" yet, but it is usable for scenarios where an occasional restart can be tolerated.
+Version 1.0beta3 is the first "stable" version. This version should only receive bug fixes before being released as 1.0 (no new features). Prior versions were not really stable enough for general usage.
 
 ## How much Data can it handle?
 
-This is not yet know in any concrete fashion. The project is working on functionality and stability for 1.0, but a recent re-index of a data set involving about 350 million calculations, and resulting in over a million documents took about 8 hours on an T2 Large EC2 server (April 2017). The current 1.0 release in progress only scales up with bigger machines that have more processors, the primary goal of 2.0 & 3.0 releases will be to scale across machines. 
+This is not yet know in any concrete fashion. The project is working on functionality and stability for 1.0, but a re-index of a data set involving about 350 million calculations, and resulting in over a million documents took about 8 hours on an T2 Large EC2 server (April 2017, with a linear fault tolerance only). The current 1.0 release allows you to leverage high CPU count machines by duplicating the rate limiting step and using a RoundRobinRouter to distribute documents among the duplicates. Future versions intend to automatically add more threads as needed to simplify plan design, and then in 2.0 and later the intent is to allow multiple machines/pods to cooperate for even greater scaling.
 
 ## Aren't there Spark/Hadoop based solutions that scale really well?
 
@@ -18,7 +18,7 @@ Yes. These types of systems have awesome potential, but they tend to require a L
 
 ## What about Data Import Handler?
 
-Solr's data import handler is very good if you simply want to reflect exactly what is in the database in your search Engine. However, if you want to combine data from multiple tables, you begin to work with increasingly complex queries and if you do any sort of data-enrichment (such as geo-locating) that then has to be done, and the intermediate result stored back in your database (or a secondary database). Certainly this can be done, and if existing database ETL expertise is available in house it may be a reasonable solution, but such systems often devolve into multiple disconnected steps with temporary tables. With JesterJ your search technologist does not need to be an expert DBA too. They can massage the data in the most common language for search work (Java) and the entire process can be maintained in a single location. As noted above classic ETL systems become inefficient when they need to handle multi-value fields which usually need to be expressed as many rows and aggregated at the last second in custom code. Handling several multi-value fields for the same document can get really complicated.
+Solr's data import handler is very good if you simply want to reflect exactly what is in the database in your search Engine. However, if you want to combine data from multiple tables, you begin to work with increasingly complex queries and if you do any sort of data-enrichment (such as geo-locating) that then has to be done, and the intermediate result stored back in your database (or a secondary database). Certainly this can be done, and if existing database ETL expertise is available in house it may be a reasonable solution, but such systems often devolve into multiple disconnected steps with temporary tables. In such a situation fault tolerance is nearly impossible. With JesterJ your search technologist does not need to be an expert DBA too. They can massage the data in the most common language for search work (Java) and the entire process can be maintained in a single location. As noted above classic ETL systems become inefficient when they need to handle multi-value fields which usually need to be expressed as many rows and aggregated at the last second in custom code. Handling several multi-value fields for the same document can get really complicated.
 
 ## Does it work with Apache Solr?
 
