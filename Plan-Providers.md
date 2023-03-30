@@ -20,7 +20,15 @@ Notice that the key method is organized as follows:
 This organization is recommended, but not required. The organization of this method may be varied in any fashion that is valid java syntax.
 
 ## Naming 
-All builders support a .named() method and a unique textual name should be provided for each. These names are required to match the regular expression `^[A-Za-z][\w.]*$` (must start with a letter and thereafter contain only letters/numbers/dashes/underscores/dots note that spaces are NOT allowed)
+All builders support a `.named(String)` method and a unique textual name should be provided for each. These names are required to match the regular expression `^[A-Za-z][\w.]*$` (must start with a letter and thereafter contain only letters/numbers/dashes/underscores/dots note that spaces are NOT allowed)
+
+## Structure
+When `Plan.build()` is called the structure of the plan is created, and checked for cycles (any path that can lead back to the same node). Cycles (loops) are not allowed, and the build should fail if they are found. ANY other legal DAG is allowed so long as
+
+1. All tree roots (starting points) begin with implementations of Scanner
+1. All leaves (final steps) are configured with potent or idempotent processors
+
+Note that it is fully legal and supported to have several sources feeding completely disconnected paths in the same plan. 
 
 # Visualization 
 If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-1.0-beta2.jar NODENAME NODEPASS` This produces a png visualization of the plan that looks like this:
