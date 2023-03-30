@@ -31,6 +31,7 @@ When `Plan.build()` is called the structure of the plan is created, and checked 
 Note that it is fully legal and supported to have several sources feeding completely disconnected paths in the same plan. 
 
 # Visualization 
+Sometimes it is difficult to trouble shoot the construction of your DAG so JesterJ has a built in way to visualize the structure. This allows you to verify that the structure you *think* you specified is actually the structure you *did* specify.
 If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-1.0-beta2.jar NODENAME NODEPASS` This produces a png visualization of the plan that looks like this:
 
 ![image](https://user-images.githubusercontent.com/3340874/228936182-cbd19969-e527-4d2e-8066-8c518ca8c1bc.png)
