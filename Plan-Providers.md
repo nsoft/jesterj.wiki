@@ -23,7 +23,7 @@ This organization is recommended, but not required. The organization of this met
 All builders support a `.named(String)` method and a unique textual name should be provided for each. These names are required to match the regular expression `^[A-Za-z][\w.]*$` (must start with a letter and thereafter contain only letters/numbers/dashes/underscores/dots note that spaces are NOT allowed)
 
 ## Structure
-When `Plan.build()` is called the structure of the plan is created, and checked for cycles (any path that can lead back to the same node). Cycles (loops) are not allowed, and the build should fail if they are found. ANY other legal DAG is allowed so long as
+When `Plan.build()` is called the structure of the plan is created, and checked for cycles (any path that can lead back to the same node). Cycles (loops) are not allowed, and the build should fail if they are found. ANY other legal Directed Acyclic Graph is allowed so long as
 
 1. All tree roots (starting points) begin with implementations of Scanner
 1. All leaves (final steps) are configured with potent or idempotent processors
