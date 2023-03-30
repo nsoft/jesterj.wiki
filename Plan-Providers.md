@@ -19,6 +19,9 @@ Notice that the key method is organized as follows:
 
 This organization is recommended, but not required. The organization of this method may be varied in any fashion that is valid java syntax.
 
+## Naming 
+All builders support a .named() method and a unique textual name should be provided for each. These names are required to match the regular expression `^[A-Za-z][\w.]*$` (must start with a letter and thereafter contain only letters/numbers/dashes/underscores/dots note that spaces are NOT allowed)
+
 # Visualization 
 If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-1.0-beta2.jar NODENAME NODEPASS` This produces a png visualization of the plan that looks like this:
 
