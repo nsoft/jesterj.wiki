@@ -33,5 +33,5 @@ Note that it is fully legal and supported to have several sources feeding comple
 # Visualization 
 If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-1.0-beta2.jar NODENAME NODEPASS` This produces a png visualization of the plan that looks like this:
 
-![](https://user-images.githubusercontent.com/3340874/41824296-ed4c3eae-77db-11e8-876f-69426007b198.png)
+![image](https://user-images.githubusercontent.com/3340874/228936182-cbd19969-e527-4d2e-8066-8c518ca8c1bc.png)
  
