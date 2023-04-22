@@ -40,3 +40,15 @@ If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-
 
 As of 1.0 plan performance is significantly impacted by the number of scanners and the number of steps that must be tracked as output destinations. (Potent or Idempotent steps). So for example, trying to increase output by duplicating sender steps may actually decrease performance. The following diagram with batch size of 1000 was about 3x slower than a single solr_sender step with batch size of 5000.
 ![image](https://user-images.githubusercontent.com/3340874/233798305-1c1f1477-3fc9-49c0-bcc8-fa649f84b3a4.png)
+
+## Plans in other JVM based languages
+
+In theory this should be possible, but you must compile the plan to byte code, assemble it into a `.jar` file and the the byte code must result in a class that has the @JavaPlanConfig annotation. Assuming that these requirements can be satisfied, it is theoretically possible to write a plan in:
+
+* Jython
+* JRuby 
+* Scala
+* Kotlin
+* Groovy
+
+If you attempt this please share the results in the  [General Section of Discussions](https://github.com/nsoft/jesterj/discussions/categories/general). At some point in the future we would like to have the ability to dynamically consume and interpret some of these languages so contributions welcome there too!
