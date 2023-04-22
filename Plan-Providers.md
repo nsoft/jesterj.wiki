@@ -38,5 +38,5 @@ If you run `java -jar jesterj-node-1.0-beta2.jar -z viz.png example-shakespeare-
  
 ## Plan Design Considerations
 
-As of 1.0 plan performance is significantly impacted by the number of scanners and the number of steps that must be tracked as output destinations. (Potent or Idempotent steps). So for example, trying to increase output by duplicating sender steps may actually decrease performance. The following diagram with batch size of 1000 was about 3x slower than a single send to solr step with batch size of 5000.
+As of 1.0 plan performance is significantly impacted by the number of scanners and the number of steps that must be tracked as output destinations. (Potent or Idempotent steps). So for example, trying to increase output by duplicating sender steps may actually decrease performance. The following diagram with batch size of 1000 was about 3x slower than a single solr_sender step with batch size of 5000.
 ![image](https://user-images.githubusercontent.com/3340874/233798305-1c1f1477-3fc9-49c0-bcc8-fa649f84b3a4.png)
