@@ -22,7 +22,7 @@ Fault Tolerant Indexing
 {empty}
 
 
-== Fault Tolerance (WIP)
+== Fault Tolerance 
 
 Fault tolerance is the property of gracefully recovering from a failure. In the case of search ingestion we primarily care about the case where some or all of the infrastructure suffers an ungraceful **shutdown** or **disconnection**. Additionally we will want to handle cases involving **errors** during processing.
 
