@@ -1,6 +1,6 @@
 # Prerequisites
 * JDK 11
-* Only tested on *nix platforms YMMV elsewhere
+* Only tested on *nix platforms (including macOS) YMMV elsewhere
 
 # Getting Started
 
