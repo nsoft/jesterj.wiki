@@ -6,7 +6,7 @@ https://github.com/nsoft/jesterj/tree/master/code/examples/shakespeare
 If you experience difficulty or errors please report them as issues. 
 
 # Customize It
-Of course the example above is a toy example and you will likely look at it and wonder which parts are significant, so here's a link to [an example](https://github.com/nsoft/index-solr-ref-guide) of how to convert the Shakespeare example into your own ingestion project. This example does the following:
+Of course the example above is a toy example. You will likely look at it and wonder which parts are significant, so here's a link to [an example](https://github.com/nsoft/index-solr-ref-guide) of how to convert the Shakespeare example into your own ingestion project. This example does the following:
 
 * [Starts with](https://github.com/nsoft/index-solr-ref-guide/commit/b577242b341a2e13ad49cfedee390daef2a8d89f) the Shakespeare example (Astute observers may notice I accidentally made one minor change before checking that in, but "starting from Shakespeare" is a supported/intentional boostrap methodology for initiating a project of your own)
 * Indexes the [Solr Ref Guide instead of Shakespeare's works](https://github.com/nsoft/index-solr-ref-guide/blob/main/src/main/java/org/jesterj/index/refguide/SolrRefguideConfig.java#L45)
