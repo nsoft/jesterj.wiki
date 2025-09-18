@@ -6,7 +6,7 @@ https://github.com/nsoft/jesterj/tree/master/code/examples/shakespeare
 If you experience difficulty or errors please report them as issues. 
 
 # Customize It
-Of course the example above is a toy example and you will likely look at it and wonder which parts are significant, so here's a link to [an example](https://github.com/nsoft/index-solr-ref-guide) of how to convert the Shakespeare example that:
+Of course the example above is a toy example and you will likely look at it and wonder which parts are significant, so here's a link to [an example](https://github.com/nsoft/index-solr-ref-guide) of how to convert the Shakespeare example into your own project. This example does the following:
 
 * Indexes the [Solr Ref Guide instead of Shakespeare's works](https://github.com/nsoft/index-solr-ref-guide/blob/main/src/main/java/org/jesterj/index/refguide/SolrRefguideConfig.java#L45)
 * Includes a [custom `DocumentProcessor`](https://github.com/nsoft/index-solr-ref-guide/commit/91218c693b7b914d4d0c8fb730b05de7fd814fdb#diff-7c5bfa42f211513c78f46e96116f2dc4a3e8e53942998bba62641e2c617c4a63R16-R26) that you might want to write for this use case. (The ref guide has a `<nav>` element on every page and searches that hit terms from that `<nav>` element return every page, which is horrible precision from a user perspective)
